@@ -38,16 +38,25 @@ frontend/
   src/styles.css  design tokens, layout, animations, responsive rules
 ```
 
+## Requirements
+
+- **JDK 21** (`java -version` must report 21). Spring Boot 3.3 with `java.version=21` will not
+  compile on 17 or older.
+- **Node.js 18+** with npm.
+- **Maven is optional**: `backend/` ships the Maven wrapper, which downloads Maven 3.9.9 on first
+  use.
+
 ## Running it
 
 ### Backend (port 8080)
 
 ```bash
-cd backend
-mvn spring-boot:run
+cd backend                 # the folder containing pom.xml - not backend/src
+./mvnw spring-boot:run     # Windows PowerShell: .\mvnw.cmd spring-boot:run
 ```
 
-Data lives in an in-memory H2 database and resets on restart.
+Data lives in an in-memory H2 database and resets on restart. Health check:
+`curl http://localhost:8080/api/health`.
 
 ### Front end (port 5173)
 
@@ -62,9 +71,32 @@ Vite proxies `/api` to `http://localhost:8080`, so no CORS setup is needed in de
 ### Tests and builds
 
 ```bash
-cd backend && mvn test          # 24 integration tests
+cd backend && ./mvnw test       # 24 integration tests
 cd frontend && npm run build    # type-check + production bundle
 ```
+
+## Troubleshooting
+
+**`No plugin found for prefix 'spring-boot' in the current project`**
+Maven found no `pom.xml` in the current directory. You are probably in `backend/src` or the
+repository root. Run the command from `backend/`, or point at the POM explicitly:
+`mvn -f backend/pom.xml spring-boot:run`.
+
+**`invalid target release: 21` / `release version 21 not supported`**
+Your `JAVA_HOME` points at an older JDK. Install JDK 21 and set `JAVA_HOME`, then reopen the
+terminal. On Windows: `setx JAVA_HOME "C:\Program Files\Eclipse Adoptium\jdk-21..."`.
+
+**`Port 8080 was already in use`**
+Start on another port and point the front end at it:
+`./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081`, then run the front end with
+`VITE_PROXY_TARGET=http://localhost:8081 npm run dev`.
+
+**Front end loads but every request fails**
+The API is not running, or it is on a different port than the Vite proxy target. Check
+`http://localhost:8080/api/health` first.
+
+**PowerShell blocks `npm` with an execution-policy error**
+Use `npm.cmd install` and `npm.cmd run dev`.
 
 ## Configuration
 
