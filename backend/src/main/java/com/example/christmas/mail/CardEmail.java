@@ -9,6 +9,12 @@ public record CardEmail(
         String shareUrl,
         String accessCode) {
 
+    /** The random part of the share link, masked from logs just like the code. */
+    public String shareToken() {
+        int slash = shareUrl.lastIndexOf('/');
+        return slash < 0 ? shareUrl : shareUrl.substring(slash + 1);
+    }
+
     /** Stable per card, so a retried delivery is not sent twice by the provider. */
     public String idempotencyKey() {
         return "card-" + cardId;

@@ -35,6 +35,28 @@ class MailPropertiesTest {
     }
 
     @Test
+    void aPastedKeyLosesSurroundingWhitespace() {
+        var props = properties(true, "  test-key\n", "cards@northpole.com", "x");
+        assertThat(props.apiKey()).isEqualTo("test-key");
+        assertThat(props.configured()).isTrue();
+    }
+
+    @Test
+    void aKeyWithInnerWhitespaceIsTreatedAsAbsent() {
+        var props = properties(true, "test key", "cards@northpole.com", "x");
+        assertThat(props.hasUsableApiKey()).isFalse();
+        assertThat(props.configured()).isFalse();
+    }
+
+    @Test
+    void senderAndEndpointAreTrimmed() {
+        var props = properties(true, "k", "  cards@northpole.com ", " https://app.lettr.com/api/ ");
+        assertThat(props.from()).isEqualTo("cards@northpole.com");
+        assertThat(props.baseUrl()).isEqualTo("https://app.lettr.com/api");
+        assertThat(props.senderDomainIsUnverifiable()).isFalse();
+    }
+
+    @Test
     void baseUrlLosesTrailingSlashes() {
         assertThat(properties(true, "k", "cards@northpole.com", "https://app.lettr.com/api///").baseUrl())
                 .isEqualTo("https://app.lettr.com/api");

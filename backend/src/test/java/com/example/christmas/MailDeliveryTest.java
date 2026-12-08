@@ -5,9 +5,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import com.example.christmas.mail.LettrMailSender;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.slf4j.LoggerFactory;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +41,17 @@ class MailDeliveryTest extends ApiTestSupport {
     @BeforeEach
     void resetStub() {
         MAIL.clear();
+    }
+
+    private static ListAppender<ILoggingEvent> attachLogs() {
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        ((Logger) LoggerFactory.getLogger(LettrMailSender.class)).addAppender(appender);
+        return appender;
+    }
+
+    private static void detachLogs(ListAppender<ILoggingEvent> appender) {
+        ((Logger) LoggerFactory.getLogger(LettrMailSender.class)).detachAppender(appender);
     }
 
     @Test
@@ -135,6 +152,65 @@ class MailDeliveryTest extends ApiTestSupport {
                         "message", "hi")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.emailStatus").value("FAILED"));
+    }
+
+    @Test
+    void providerErrorBodiesAreMaskedBeforeTheyReachTheLog() throws Exception {
+        ListAppender<ILoggingEvent> appender = attachLogs();
+        try {
+            MAIL.respondWith(422, "{}");
+            MAIL.echoRequestInErrors(true);
+            var sender = registerSender();
+
+            var response = mvc.perform(postJson("/api/cards", sender.token(), Map.of(
+                            "recipientName", "Rudolph",
+                            "recipientEmail", "rudolph-" + UUID.randomUUID() + "@example.test",
+                            "message", "hi")))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.emailStatus").value("FAILED"))
+                    .andReturn().getResponse();
+
+            JsonNode card = read(response.getContentAsString());
+            String logged = appender.list.stream()
+                    .map(ILoggingEvent::getFormattedMessage)
+                    .collect(Collectors.joining("\n"));
+
+            assertThat(logged).contains("status=422").contains("[code]");
+            assertThat(logged).doesNotContain(card.get("accessCode").asText());
+            assertThat(logged).doesNotContain(card.get("shareUrl").asText());
+            assertThat(logged).doesNotContain(card.get("shareUrl").asText().substring("http://localhost:5173/card/".length()));
+        } finally {
+            detachLogs(appender);
+        }
+    }
+
+    @Test
+    void sealingManyCardsIsThrottledPerSender() throws Exception {
+        var sender = registerSender();
+        for (int i = 0; i < 20; i++) {
+            mvc.perform(postJson("/api/cards", sender.token(), Map.of(
+                            "recipientName", "Rudolph " + i,
+                            "recipientEmail", "rudolph-" + i + "-" + UUID.randomUUID() + "@example.test",
+                            "message", "hi")))
+                    .andExpect(status().isCreated());
+        }
+        assertThat(MAIL.received()).hasSize(20);
+
+        mvc.perform(postJson("/api/cards", sender.token(), Map.of(
+                        "recipientName", "One too many",
+                        "recipientEmail", "rudolph-extra-" + UUID.randomUUID() + "@example.test",
+                        "message", "hi")))
+                .andExpect(status().isTooManyRequests());
+
+        // The refused request neither stored a card nor mailed anyone.
+        assertThat(MAIL.received()).hasSize(20);
+
+        var otherSender = registerSender();
+        mvc.perform(postJson("/api/cards", otherSender.token(), Map.of(
+                        "recipientName", "Rudolph",
+                        "recipientEmail", "rudolph-other-" + UUID.randomUUID() + "@example.test",
+                        "message", "hi")))
+                .andExpect(status().isCreated());
     }
 
     @Test

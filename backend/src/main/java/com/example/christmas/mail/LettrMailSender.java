@@ -34,7 +34,11 @@ public class LettrMailSender implements MailSender {
     @PostConstruct
     void reportConfiguration() {
         if (!properties.configured()) {
-            log.info("Email delivery is off: no LETTR_API_KEY, or MAIL_ENABLED=false");
+            if (properties.enabled() && properties.apiKey() != null && !properties.apiKey().isBlank()) {
+                log.warn("Email delivery is off: LETTR_API_KEY contains whitespace and was ignored");
+            } else {
+                log.info("Email delivery is off: no LETTR_API_KEY, or MAIL_ENABLED=false");
+            }
             return;
         }
         log.info("Email delivery on: sending as {} via {}", properties.from(), properties.baseUrl());
@@ -62,17 +66,32 @@ public class LettrMailSender implements MailSender {
             log.info("Card {} mailed to its recipient", email.cardId());
             return EmailDelivery.SENT;
         } catch (RestClientResponseException rejected) {
-            // The provider's message is useful in logs, but the API key and the code never appear in it.
             log.warn("Card {} was rejected by the mail provider: status={} body={}",
-                    email.cardId(), rejected.getStatusCode().value(), truncate(rejected.getResponseBodyAsString()));
+                    email.cardId(), rejected.getStatusCode().value(),
+                    mask(rejected.getResponseBodyAsString(), email));
             return EmailDelivery.FAILED;
         } catch (ResourceAccessException unreachable) {
             log.warn("Card {} could not reach the mail provider: {}", email.cardId(), unreachable.getMessage());
             return EmailDelivery.FAILED;
+        } catch (RuntimeException unexpected) {
+            // The guarantee is structural, not a list of known subclasses: a malformed request or an
+            // unexpected client failure must still leave the sender with their card. The message can
+            // quote the offending header value, which is the API key, so only the type is logged.
+            log.warn("Card {} could not be mailed ({}); the card itself is unaffected",
+                    email.cardId(), unexpected.getClass().getSimpleName());
+            return EmailDelivery.FAILED;
         }
     }
 
-    private static String truncate(String body) {
-        return body.length() <= 500 ? body : body.substring(0, 500) + "…";
+    /**
+     * Provider bodies can quote request fields, including the link and the code, so both are masked
+     * before anything reaches the log.
+     */
+    private static String mask(String body, CardEmail email) {
+        String masked = body
+                .replace(email.accessCode(), "[code]")
+                .replace(email.shareToken(), "[token]")
+                .replace(email.shareUrl(), "[link]");
+        return masked.length() <= 500 ? masked : masked.substring(0, 500) + "…";
     }
 }

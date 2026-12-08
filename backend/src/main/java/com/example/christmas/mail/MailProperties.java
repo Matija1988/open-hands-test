@@ -21,12 +21,22 @@ public record MailProperties(
             Set.of("test", "example", "invalid", "localhost", "local");
 
     public MailProperties {
-        baseUrl = Urls.stripTrailingSlashes(baseUrl);
+        // Pasted values arrive with stray spaces or a trailing newline, which would otherwise
+        // become an illegal HTTP header.
+        baseUrl = Urls.stripTrailingSlashes(baseUrl.strip());
+        apiKey = apiKey == null ? null : apiKey.strip();
+        from = from.strip();
+        fromName = fromName.strip();
     }
 
     /** Sending needs both a switch and a key; a blank key means the feature was never configured. */
     public boolean configured() {
-        return enabled && apiKey != null && !apiKey.isBlank() && !from.isBlank();
+        return enabled && hasUsableApiKey() && !from.isBlank();
+    }
+
+    /** Whitespace inside a key survives trimming and cannot be sent as a header, so treat it as absent. */
+    public boolean hasUsableApiKey() {
+        return apiKey != null && !apiKey.isBlank() && apiKey.chars().noneMatch(Character::isWhitespace);
     }
 
     /**

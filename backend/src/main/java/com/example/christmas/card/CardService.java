@@ -10,6 +10,7 @@ import com.example.christmas.mail.CardEmail;
 import com.example.christmas.mail.EmailDelivery;
 import com.example.christmas.mail.MailSender;
 import com.example.christmas.security.AccessAttemptLimiter;
+import com.example.christmas.security.RequestRateLimiter;
 import com.example.christmas.user.Emails;
 import com.example.christmas.user.User;
 import com.example.christmas.web.ApiException;
@@ -36,21 +37,28 @@ public class CardService {
     private final CardRepository cards;
     private final PasswordEncoder passwordEncoder;
     private final AccessAttemptLimiter limiter;
+    private final RequestRateLimiter createLimiter;
     private final MailSender mailSender;
     private final String shareBaseUrl;
 
     public CardService(CardRepository cards, PasswordEncoder passwordEncoder,
                        @Qualifier("cardCodeLimiter") AccessAttemptLimiter limiter,
+                       @Qualifier("cardCreateLimiter") RequestRateLimiter createLimiter,
                        MailSender mailSender,
                        @Value("${app.share.base-url}") String shareBaseUrl) {
         this.cards = cards;
         this.passwordEncoder = passwordEncoder;
         this.limiter = limiter;
+        this.createLimiter = createLimiter;
         this.mailSender = mailSender;
         this.shareBaseUrl = Urls.stripTrailingSlashes(shareBaseUrl);
     }
 
     public CreatedCardResponse create(User sender, CreateCardRequest request) {
+        if (!createLimiter.tryAcquire(String.valueOf(sender.getId()))) {
+            throw ApiException.tooManyRequests(
+                    "You have sealed a lot of cards in the last few minutes. Please try again shortly.");
+        }
         String accessCode = generateCode();
         Card card = cards.save(new Card(
                 sender,

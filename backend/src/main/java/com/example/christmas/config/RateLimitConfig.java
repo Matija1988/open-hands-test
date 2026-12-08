@@ -1,6 +1,7 @@
 package com.example.christmas.config;
 
 import com.example.christmas.security.AccessAttemptLimiter;
+import com.example.christmas.security.RequestRateLimiter;
 import java.time.Duration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,6 +24,15 @@ public class RateLimitConfig {
     @Bean
     public AccessAttemptLimiter loginEmailLimiter() {
         return new AccessAttemptLimiter(5, WINDOW, MAX_TRACKED_KEYS);
+    }
+
+    /**
+     * Sealing a card sends mail from the verified sender domain, so the success path is the costly
+     * one and has to be counted, not just failures.
+     */
+    @Bean
+    public RequestRateLimiter cardCreateLimiter() {
+        return new RequestRateLimiter(20, WINDOW, MAX_TRACKED_KEYS);
     }
 
     /** Many users can share one address behind NAT, so allow more failures per address. */

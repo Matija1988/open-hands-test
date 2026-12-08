@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /** Stands in for the Lettr API so tests exercise the real HTTP client and JSON payload. */
 final class StubMailServer {
@@ -17,7 +18,10 @@ final class StubMailServer {
     record Received(String method, String path, Map<String, String> headers, String body) {
     }
 
+    private static final ObjectMapper JSON = new ObjectMapper();
+
     private final HttpServer server;
+    private volatile boolean echoRequestInErrors;
     private final ConcurrentLinkedQueue<Received> received = new ConcurrentLinkedQueue<>();
     private volatile int responseStatus = 200;
     private volatile String responseBody = "{\"message\":\"Email queued for delivery.\",\"data\":{\"request_id\":\"req-1\",\"accepted\":1,\"rejected\":0}}";
@@ -38,7 +42,20 @@ final class StubMailServer {
                     headers.put(name.toLowerCase(), String.join(",", values)));
             received.add(new Received(exchange.getRequestMethod(), exchange.getRequestURI().getPath(), headers, body));
 
-            byte[] payload = responseBody.getBytes(StandardCharsets.UTF_8);
+            String payloadText = responseBody;
+            if (echoRequestInErrors) {
+                // Mimics a provider that quotes the offending request field back in its errors.
+                try {
+                    String quoted = JSON.readTree(body).path("text").asText(body);
+                    payloadText = JSON.writeValueAsString(Map.of(
+                            "message", "Validation failed.",
+                            "error_code", "validation_error",
+                            "errors", Map.of("html", List.of(quoted))));
+                } catch (Exception failure) {
+                    throw new IllegalStateException(failure);
+                }
+            }
+            byte[] payload = payloadText.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(responseStatus, payload.length);
             try (OutputStream out = exchange.getResponseBody()) {
@@ -52,6 +69,10 @@ final class StubMailServer {
         return "http://127.0.0.1:" + server.getAddress().getPort() + "/api";
     }
 
+    void echoRequestInErrors(boolean echo) {
+        this.echoRequestInErrors = echo;
+    }
+
     void respondWith(int status, String body) {
         this.responseStatus = status;
         this.responseBody = body;
@@ -63,6 +84,7 @@ final class StubMailServer {
 
     void clear() {
         received.clear();
+        echoRequestInErrors(false);
         respondWith(200, "{\"message\":\"Email queued for delivery.\",\"data\":{\"request_id\":\"req-1\",\"accepted\":1,\"rejected\":0}}");
     }
 

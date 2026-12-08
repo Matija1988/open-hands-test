@@ -170,8 +170,10 @@ The response carries `emailStatus`, so the sender knows whether to forward the c
 | `DISABLED` | No API key configured. | "Email delivery is not configured." |
 
 A mail failure never loses a card. The row is committed before the provider is called, so a slow or
-broken provider cannot roll back a card the sender has written; the failure is logged and reported
-instead. The link and code stay on screen, so a failed send is recoverable by copying them.
+broken provider cannot roll back a card the sender has written. Whatever the client raises — a
+rejected response, a timeout, or an unexpected client error — becomes `FAILED` rather than an
+exception, so the response carrying the one-time code always reaches the sender. The link and code
+stay on screen, so a failed send is recoverable by copying them.
 
 To turn it on:
 
@@ -220,7 +222,10 @@ proxy logs and referrers. Senders can rotate the code at any time.
 the rest of the window (`429`). Sign-in is throttled the same way, on two axes: five failures per
 account and twenty per client address, both per ten minutes. Failures are recorded for unknown
 accounts too, so a `429` does not reveal whether an email exists, and a successful sign-in clears the
-account's counter. Tracking state is bounded to avoid memory growth.
+account's counter. Card creation is capped at twenty per sender per ten minutes: every sealed card
+sends mail from the verified domain, so an unlimited endpoint would let any new account use the app
+as an open relay and spend that domain's reputation. That counter counts successes, not failures.
+Tracking state is bounded to avoid memory growth.
 
 **Information leakage.** Login failures return one generic message and still run a BCrypt comparison
 against a decoy hash, so response timing does not reveal whether an account exists. Unexpected
@@ -229,9 +234,12 @@ details are disabled.
 
 **Email contents.** The invitation carries the link and the code, not the message, so the card
 remains sealed in transit and at rest in the recipient's mailbox. Recipient names and sender names
-are HTML-escaped before they enter the template. The provider's API key is read from the
-environment, never logged, and never included in an API response; provider error bodies are logged
-with a length cap and contain no credentials.
+are HTML-escaped before they enter the template. The provider's API key is read from the environment,
+never logged, and never returned in an API response; it is trimmed on load, and a key that still
+contains whitespace is ignored, because such a value cannot legally be sent as a header. Provider
+error bodies are masked of the share link, the share token and the access code, then capped, before
+they reach the log. Failures the client raises for other reasons are logged by exception type only,
+since those messages can quote the offending header value.
 
 **Input handling.** All request bodies are validated (email format, password length, bounded names
 and messages). React renders card text as text, so messages cannot inject markup.
