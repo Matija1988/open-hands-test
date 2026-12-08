@@ -6,10 +6,14 @@ import com.example.christmas.card.dto.CreateCardRequest;
 import com.example.christmas.card.dto.CreatedCardResponse;
 import com.example.christmas.card.dto.RotatedCodeResponse;
 import com.example.christmas.card.dto.SharedCardResponse;
+import com.example.christmas.mail.CardEmail;
+import com.example.christmas.mail.EmailDelivery;
+import com.example.christmas.mail.MailSender;
 import com.example.christmas.security.AccessAttemptLimiter;
 import com.example.christmas.user.Emails;
 import com.example.christmas.user.User;
 import com.example.christmas.web.ApiException;
+import com.example.christmas.web.Urls;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
@@ -32,18 +36,20 @@ public class CardService {
     private final CardRepository cards;
     private final PasswordEncoder passwordEncoder;
     private final AccessAttemptLimiter limiter;
+    private final MailSender mailSender;
     private final String shareBaseUrl;
 
     public CardService(CardRepository cards, PasswordEncoder passwordEncoder,
                        @Qualifier("cardCodeLimiter") AccessAttemptLimiter limiter,
+                       MailSender mailSender,
                        @Value("${app.share.base-url}") String shareBaseUrl) {
         this.cards = cards;
         this.passwordEncoder = passwordEncoder;
         this.limiter = limiter;
-        this.shareBaseUrl = stripTrailingSlashes(shareBaseUrl);
+        this.mailSender = mailSender;
+        this.shareBaseUrl = Urls.stripTrailingSlashes(shareBaseUrl);
     }
 
-    @Transactional
     public CreatedCardResponse create(User sender, CreateCardRequest request) {
         String accessCode = generateCode();
         Card card = cards.save(new Card(
@@ -54,8 +60,13 @@ public class CardService {
                 generateShareToken(),
                 passwordEncoder.encode(normalizeCode(accessCode))));
 
+        // Deliberately outside a transaction: the card is already committed, so a slow provider
+        // cannot hold a database connection or roll back a card the sender has written.
+        EmailDelivery delivery = mailSender.send(new CardEmail(card.getId(), card.getRecipientName(),
+                card.getRecipientEmail(), sender.getDisplayName(), shareUrl(card), formatCode(accessCode)));
+
         return new CreatedCardResponse(card.getId(), card.getRecipientName(), card.getRecipientEmail(),
-                card.getMessage(), shareUrl(card), formatCode(accessCode), card.getCreatedAt());
+                card.getMessage(), shareUrl(card), formatCode(accessCode), card.getCreatedAt(), delivery);
     }
 
     @Transactional(readOnly = true)
@@ -111,15 +122,6 @@ public class CardService {
 
     private String shareUrl(Card card) {
         return "%s/%s".formatted(shareBaseUrl, card.getShareToken());
-    }
-
-    /** Linear scan: a regex such as {@code /+$} backtracks quadratically on long runs of slashes. */
-    private static String stripTrailingSlashes(String value) {
-        int end = value.length();
-        while (end > 0 && value.charAt(end - 1) == '/') {
-            end--;
-        }
-        return value.substring(0, end);
     }
 
     private static String generateShareToken() {

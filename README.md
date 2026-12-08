@@ -11,11 +11,12 @@ code together unseal the card.
 
 1. A sender registers or signs in (email + password).
 2. They write a card for a named recipient, with the recipient's email.
-3. The API seals the card and returns:
+3. The API seals the card, emails the recipient a link and code, and returns:
    - a share link containing a 192-bit random token, and
    - an 8-character access code, shown **once**.
 4. The recipient opens the link, enters the code, and the card is revealed with a snow-dusted
-   greeting-card animation.
+   greeting-card animation. The sender can always hand over the link and code instead, which is
+   what the UI falls back to when email delivery fails.
 5. The sender sees when the card was first opened, how many times, and can rotate the code.
 
 ## Project layout
@@ -25,10 +26,11 @@ backend/
   src/main/java/com/example/christmas/
     auth/      registration, login, /me, DTOs
     card/      card entity, service, controller, attempt limiter
-    security/  JWT issuing, JWT authentication filter
+    mail/      Lettr client, card invitation rendering, delivery status
+    security/  JWT issuing, JWT authentication filter, attempt limiter
     user/      user entity, repository, email normalisation
     web/       error handling, health check
-    config/    Spring Security + CORS configuration
+    config/    Spring Security, CORS, rate limits, mail properties
   src/test/java/...            MockMvc integration tests
 frontend/
   src/api/        typed fetch client with ApiError
@@ -108,6 +110,11 @@ Use `npm.cmd install` and `npm.cmd run dev`.
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:4173` | Comma-separated allowed origins. |
 | `SHARE_BASE_URL` | `http://localhost:5173/card` | Prefix used to build the share link. |
 | `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | H2 in-memory | Point at Postgres/MySQL for persistence. |
+| `LETTR_API_KEY` | empty | API key for [Lettr](https://lettr.com). Empty disables sending. |
+| `LETTR_BASE_URL` | `https://app.lettr.com/api` | Provider base URL; override for a stub in tests. |
+| `MAIL_FROM` / `MAIL_FROM_NAME` | `cards@example.com` / `Christmas Cards` | Sender address, on a domain verified with Lettr. |
+| `MAIL_TIMEOUT` | `10s` | Connect and read timeout for the provider call. |
+| `MAIL_ENABLED` | `true` | Set `false` to skip sending entirely. |
 | `VITE_API_BASE` | empty (same origin) | API base URL when the front end is hosted separately. |
 | `VITE_PROXY_TARGET` | `http://localhost:8080` | Dev-server proxy target. |
 
@@ -122,7 +129,7 @@ tokens are invalidated on restart.
 | `POST` | `/api/auth/login` | — | Exchange credentials for a JWT. |
 | `GET` | `/api/auth/me` | Bearer | Current sender. |
 | `GET` | `/api/health` | — | Liveness probe. |
-| `POST` | `/api/cards` | Bearer | Seal a card; returns share URL and one-time code. |
+| `POST` | `/api/cards` | Bearer | Seal a card; returns share URL, one-time code and `emailStatus`. |
 | `GET` | `/api/cards` | Bearer | The sender's own cards with open stats. |
 | `GET` | `/api/cards/{id}` | Bearer | One owned card (404 for other senders' cards). |
 | `POST` | `/api/cards/{id}/code` | Bearer | Rotate the access code; old code stops working. |
@@ -142,6 +149,46 @@ curl -X POST localhost:8080/api/cards \
 curl -X POST localhost:8080/api/cards/shared/$SHARE_TOKEN/open \
   -H 'Content-Type: application/json' -d '{"accessCode":"ABCD-EFGH"}'
 ```
+
+## Email delivery
+
+Sealing a card also mails it to the recipient through [Lettr](https://lettr.com): the share link and
+the access code, never the message itself, so the card stays sealed until the code is entered.
+
+```
+POST /api/cards  ->  POST {app.mail.base-url}/emails
+                     Authorization: Bearer <api key>
+                     Idempotency-Key: card-<id>
+```
+
+The response carries `emailStatus`, so the sender knows whether to forward the card by hand:
+
+| Value | Meaning | What the UI shows |
+| --- | --- | --- |
+| `SENT` | The provider accepted the message. | "Emailed to …" |
+| `FAILED` | Rejected, timed out, or unreachable. The card still exists and still opens. | "We could not email …" |
+| `DISABLED` | No API key configured. | "Email delivery is not configured." |
+
+A mail failure never loses a card. The row is committed before the provider is called, so a slow or
+broken provider cannot roll back a card the sender has written; the failure is logged and reported
+instead. The link and code stay on screen, so a failed send is recoverable by copying them.
+
+To turn it on:
+
+```bash
+export LETTR_API_KEY=...                # dashboard -> API keys
+export MAIL_FROM=cards@yourdomain.com   # must be on a verified domain
+```
+
+`MAIL_FROM` must sit on a domain verified in the Lettr dashboard. The DNS records it gives you —
+SPF plus a DKIM key under a selector such as `scph1226._domainkey` — have to be published at your
+DNS provider before live sending works, and the domain must be one you control that resolves
+publicly. Reserved TLDs (`.test`, `.example`, `.invalid`) can never be verified, because no public
+resolver will serve their records.
+
+A sandbox key avoids all of that while you try the flow: Lettr redirects every message to the key
+owner's own inbox and swaps in its pre-verified sender domain, so nothing can be mailed to a real
+third party by accident.
 
 ## Security model
 
@@ -166,6 +213,12 @@ account's counter. Tracking state is bounded to avoid memory growth.
 against a decoy hash, so response timing does not reveal whether an account exists. Unexpected
 exceptions are logged server-side and answered with a generic `500`; stack traces and Spring error
 details are disabled.
+
+**Email contents.** The invitation carries the link and the code, not the message, so the card
+remains sealed in transit and at rest in the recipient's mailbox. Recipient names and sender names
+are HTML-escaped before they enter the template. The provider's API key is read from the
+environment, never logged, and never included in an API response; provider error bodies are logged
+with a length cap and contain no credentials.
 
 **Input handling.** All request bodies are validated (email format, password length, bounded names
 and messages). React renders card text as text, so messages cannot inject markup.

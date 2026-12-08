@@ -612,6 +612,26 @@ a {
   color: rgba(183, 198, 220, 0.6);
 }
 
+.delivery-note {
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.7rem;
+  font-size: 0.88rem;
+  border: 1px solid rgba(234, 242, 255, 0.16);
+  background: rgba(8, 22, 18, 0.45);
+  color: var(--snow-dim);
+}
+
+.delivery-note.is-sent {
+  border-color: rgba(140, 220, 170, 0.4);
+  color: #bfe9cf;
+}
+
+.delivery-note.is-failed {
+  border-color: rgba(255, 180, 180, 0.4);
+  color: #ffb4b4;
+}
+
 .field-error {
   margin: 0.4rem 0 0;
   font-size: 0.8rem;
