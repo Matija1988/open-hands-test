@@ -190,6 +190,19 @@ A sandbox key avoids all of that while you try the flow: Lettr redirects every m
 owner's own inbox and swaps in its pre-verified sender domain, so nothing can be mailed to a real
 third party by accident.
 
+**Testing locally.** Two settings involve "localhost" and they behave differently:
+
+- `MAIL_FROM` is the envelope sender, and it has to be an address the provider can verify.
+  `cards@localhost` is rejected with `400 sender domain could not be determined`, because there is
+  no domain to check. With a sandbox key the sender domain is rewritten, so any valid-looking
+  address works; with a live key you need a domain you control with SPF and DKIM published.
+- `SHARE_BASE_URL` can stay `http://localhost:5173/card`. The link inside the email then points at
+  your machine, so it only opens for a recipient on the same host. To send to someone elsewhere,
+  expose the front end (tunnel or LAN address) and set `SHARE_BASE_URL` to that.
+
+At startup the app logs the sender and endpoint it will use, and warns when `MAIL_FROM` sits on a
+domain that no public resolver serves.
+
 ## Security model
 
 **Sender authentication.** Passwords are hashed with BCrypt. Login issues a short-lived HS256 JWT
