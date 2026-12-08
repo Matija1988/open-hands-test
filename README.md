@@ -157,7 +157,10 @@ at creation. The code is submitted in a `POST` body, not a URL, so it stays out 
 proxy logs and referrers. Senders can rotate the code at any time.
 
 **Brute-force protection.** Five wrong codes per share token within ten minutes locks that card for
-the rest of the window (`429`). Tracking state is bounded to avoid memory growth.
+the rest of the window (`429`). Sign-in is throttled the same way, on two axes: five failures per
+account and twenty per client address, both per ten minutes. Failures are recorded for unknown
+accounts too, so a `429` does not reveal whether an email exists, and a successful sign-in clears the
+account's counter. Tracking state is bounded to avoid memory growth.
 
 **Information leakage.** Login failures return one generic message and still run a BCrypt comparison
 against a decoy hash, so response timing does not reveal whether an account exists. Unexpected
@@ -173,6 +176,9 @@ and messages). React renders card text as text, so messages cannot inject markup
   higher-assurance deployment, move to an `HttpOnly`, `SameSite` cookie and add CSRF protection.
 - The attempt limiter is in-memory, so it is per instance. Use a shared store (Redis) when running
   multiple replicas.
+- The sign-in throttle keys the address bucket on the socket address. Behind a reverse proxy, enable
+  forwarded headers (`server.forward-headers-strategy=framework`) so it sees the client, and make
+  sure the proxy overwrites any incoming `X-Forwarded-For` rather than appending to it.
 - H2 in-memory is for the demo; point `DB_URL` at a real database before deploying.
 - Share links and codes are delivered by the sender out-of-band. Email delivery would be the natural
   next step, and should use a separate short-lived link rather than the raw code.

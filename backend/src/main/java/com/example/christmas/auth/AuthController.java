@@ -5,6 +5,7 @@ import com.example.christmas.auth.dto.LoginRequest;
 import com.example.christmas.auth.dto.RegisterRequest;
 import com.example.christmas.auth.dto.UserView;
 import com.example.christmas.user.User;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,8 +28,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-        return authService.login(request);
+    public AuthResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        return authService.login(request, http.getRemoteAddr());
     }
 
     @GetMapping("/me")

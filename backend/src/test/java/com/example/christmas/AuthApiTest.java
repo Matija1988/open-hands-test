@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 class AuthApiTest extends ApiTestSupport {
 
@@ -69,6 +70,72 @@ class AuthApiTest extends ApiTestSupport {
     }
 
     @Test
+    void loginIsThrottledAfterRepeatedWrongPasswords() throws Exception {
+        var sender = registerSender();
+        String address = "203.0.113.7";
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mvc.perform(loginFrom(sender.email(), "wrong-password", address))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.message").value("Invalid email or password"));
+        }
+
+        mvc.perform(loginFrom(sender.email(), "wrong-password", address))
+                .andExpect(status().isTooManyRequests());
+
+        mvc.perform(loginFrom(sender.email(), "s3cret-Pass", address))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void loginThrottleIsPerAccount() throws Exception {
+        var locked = registerSender();
+        var other = registerSender();
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mvc.perform(loginFrom(locked.email(), "wrong-password", "198.51.100.10"))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mvc.perform(loginFrom(locked.email(), "s3cret-Pass", "198.51.100.10"))
+                .andExpect(status().isTooManyRequests());
+        mvc.perform(loginFrom(other.email(), "s3cret-Pass", "198.51.100.11"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void loginThrottleAlsoAppliesPerClientAddress() throws Exception {
+        var victim = registerSender();
+        String address = "192.0.2.44";
+
+        for (int attempt = 0; attempt < 20; attempt++) {
+            mvc.perform(loginFrom("sprayed-" + UUID.randomUUID() + "@example.test", "wrong-password", address))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mvc.perform(loginFrom(victim.email(), "s3cret-Pass", address))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void successfulLoginClearsTheAccountThrottle() throws Exception {
+        var sender = registerSender();
+        String address = "198.51.100.20";
+
+        for (int attempt = 0; attempt < 4; attempt++) {
+            mvc.perform(loginFrom(sender.email(), "wrong-password", address))
+                    .andExpect(status().isUnauthorized());
+        }
+        mvc.perform(loginFrom(sender.email(), "s3cret-Pass", address))
+                .andExpect(status().isOk());
+
+        for (int attempt = 0; attempt < 4; attempt++) {
+            mvc.perform(loginFrom(sender.email(), "wrong-password", address))
+                    .andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Test
     void meRequiresValidToken() throws Exception {
         var sender = registerSender();
 
@@ -97,5 +164,14 @@ class AuthApiTest extends ApiTestSupport {
 
         mvc.perform(authorize(get("/api/cards"), foreignToken)).andExpect(status().isUnauthorized());
         assertThat(foreignToken).isNotBlank();
+    }
+
+    private MockHttpServletRequestBuilder loginFrom(String email, String password, String clientAddress)
+            throws Exception {
+        return postJson("/api/auth/login", null, Map.of("email", email, "password", password))
+                .with(request -> {
+                    request.setRemoteAddr(clientAddress);
+                    return request;
+                });
     }
 }

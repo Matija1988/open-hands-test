@@ -6,13 +6,16 @@ import com.example.christmas.card.dto.CreateCardRequest;
 import com.example.christmas.card.dto.CreatedCardResponse;
 import com.example.christmas.card.dto.RotatedCodeResponse;
 import com.example.christmas.card.dto.SharedCardResponse;
+import com.example.christmas.security.AccessAttemptLimiter;
 import com.example.christmas.user.Emails;
 import com.example.christmas.user.User;
 import com.example.christmas.web.ApiException;
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -32,7 +35,7 @@ public class CardService {
     private final String shareBaseUrl;
 
     public CardService(CardRepository cards, PasswordEncoder passwordEncoder,
-                       AccessAttemptLimiter limiter,
+                       @Qualifier("cardCodeLimiter") AccessAttemptLimiter limiter,
                        @Value("${app.share.base-url}") String shareBaseUrl) {
         this.cards = cards;
         this.passwordEncoder = passwordEncoder;
@@ -94,9 +97,11 @@ public class CardService {
         }
 
         limiter.reset(shareToken);
-        card.markOpened();
-        return new SharedCardResponse(card.getRecipientName(), card.getSender().getDisplayName(),
-                card.getMessage(), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount());
+        cards.recordOpen(card.getId(), Instant.now());
+        Card opened = cards.findById(card.getId())
+                .orElseThrow(() -> ApiException.notFound("This card could not be found"));
+        return new SharedCardResponse(opened.getRecipientName(), opened.getSender().getDisplayName(),
+                opened.getMessage(), opened.getCreatedAt(), opened.getOpenedAt(), opened.getOpenCount());
     }
 
     private Card findOwned(User sender, Long id) {

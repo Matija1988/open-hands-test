@@ -52,13 +52,6 @@ public class Card {
         this.accessCodeHash = accessCodeHash;
     }
 
-    public void markOpened() {
-        this.openCount++;
-        if (this.openedAt == null) {
-            this.openedAt = Instant.now();
-        }
-    }
-
     public void replaceAccessCode(String accessCodeHash) {
         this.accessCodeHash = accessCodeHash;
     }
