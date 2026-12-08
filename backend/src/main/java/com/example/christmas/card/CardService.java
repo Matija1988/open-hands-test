@@ -37,7 +37,7 @@ public class CardService {
         this.cards = cards;
         this.passwordEncoder = passwordEncoder;
         this.limiter = limiter;
-        this.shareBaseUrl = shareBaseUrl;
+        this.shareBaseUrl = stripTrailingSlashes(shareBaseUrl);
     }
 
     @Transactional
@@ -105,7 +105,16 @@ public class CardService {
     }
 
     private String shareUrl(Card card) {
-        return "%s/%s".formatted(shareBaseUrl.replaceAll("/+$", ""), card.getShareToken());
+        return "%s/%s".formatted(shareBaseUrl, card.getShareToken());
+    }
+
+    /** Linear scan: a regex such as {@code /+$} backtracks quadratically on long runs of slashes. */
+    private static String stripTrailingSlashes(String value) {
+        int end = value.length();
+        while (end > 0 && value.charAt(end - 1) == '/') {
+            end--;
+        }
+        return value.substring(0, end);
     }
 
     private static String generateShareToken() {

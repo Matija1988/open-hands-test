@@ -41,7 +41,8 @@ frontend/
 ## Requirements
 
 - **JDK 21** (`java -version` must report 21). Spring Boot 3.3 with `java.version=21` will not
-  compile on 17 or older.
+  compile on 17 or older. Set `JAVA_HOME` to the JDK directory: the Maven wrapper does not fall
+  back to `java` on `PATH`.
 - **Node.js 18+** with npm.
 - **Maven is optional**: `backend/` ships the Maven wrapper, which downloads Maven 3.9.9 on first
   use.
