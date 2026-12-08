@@ -1,0 +1,14 @@
+package com.example.christmas.card.dto;
+
+import java.time.Instant;
+
+public record CardDetail(
+        Long id,
+        String recipientName,
+        String recipientEmail,
+        String message,
+        String shareUrl,
+        Instant createdAt,
+        Instant openedAt,
+        int openCount) {
+}

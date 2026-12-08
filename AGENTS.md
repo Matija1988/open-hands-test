@@ -1,0 +1,48 @@
+# AGENTS.md
+
+Repository notes for future agent sessions.
+
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Backend dev server | `cd backend && mvn spring-boot:run` |
+| Backend tests | `cd backend && mvn test` |
+| Backend package | `cd backend && mvn -DskipTests package` |
+| Frontend dev server | `cd frontend && npm run dev` |
+| Frontend type-check | `cd frontend && npm run typecheck` |
+| Frontend build | `cd frontend && npm run build` |
+
+The backend listens on `:8080`, the front end on `:5173` and proxies `/api` to the backend.
+
+## Architecture
+
+- `backend/src/main/java/com/example/christmas` is split by feature: `auth`, `card`, `security`,
+  `user`, `web`, `config`.
+- Controllers stay thin; all rules live in `AuthService` and `CardService`.
+- Request/response bodies are Java `record`s under each feature's `dto` package.
+- Errors are thrown as `ApiException` (status + message) and rendered by `ApiExceptionHandler` as
+  `{ status, message, fieldErrors? }`.
+- Authentication is stateless JWT: `JwtAuthenticationFilter` resolves the bearer token and sets the
+  `User` entity as the `@AuthenticationPrincipal`.
+- Card ownership is enforced in `CardService` via `findByIdAndSenderId`, returning `404` so ids
+  cannot be probed. Receivers are authorized by share token + access code.
+
+## Conventions
+
+- Never store plaintext passwords or access codes; use the injected `PasswordEncoder` (BCrypt).
+- Never put secrets in source. Configuration comes from `application.yml` with env overrides.
+- New endpoints need a validation-annotated DTO and an integration test in
+  `backend/src/test/java/com/example/christmas`.
+- Tests use `MockMvc` against the real Spring context and H2, with unique emails per test
+  (`UUID`) because the context is shared between test methods.
+- Front end: keep components small, use the typed `api` client, and surface errors through
+  `ApiError` (`status`, `message`, `fieldErrors`).
+- All animation must degrade gracefully under `prefers-reduced-motion`.
+
+## Gotchas
+
+- H2 is in-memory: data resets on backend restart.
+- The access code is displayed only once; senders rotate it via `POST /api/cards/{id}/code`.
+- The attempt limiter is in-memory and per instance.
+- When running behind another origin, set `CORS_ALLOWED_ORIGINS` and `SHARE_BASE_URL`.
