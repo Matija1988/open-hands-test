@@ -10,6 +10,8 @@ export interface AuthResponse {
   user: User;
 }
 
+export type EmailDelivery = "SENT" | "FAILED" | "DISABLED";
+
 export interface CreatedCard {
   id: number;
   recipientName: string;
@@ -18,6 +20,7 @@ export interface CreatedCard {
   shareUrl: string;
   accessCode: string;
   createdAt: string;
+  emailStatus: EmailDelivery;
 }
 
 export interface CardSummary {

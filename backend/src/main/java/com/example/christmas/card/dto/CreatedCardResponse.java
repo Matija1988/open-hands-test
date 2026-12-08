@@ -1,5 +1,6 @@
 package com.example.christmas.card.dto;
 
+import com.example.christmas.mail.EmailDelivery;
 import java.time.Instant;
 
 public record CreatedCardResponse(
@@ -9,5 +10,6 @@ public record CreatedCardResponse(
         String message,
         String shareUrl,
         String accessCode,
-        Instant createdAt) {
+        Instant createdAt,
+        EmailDelivery emailStatus) {
 }

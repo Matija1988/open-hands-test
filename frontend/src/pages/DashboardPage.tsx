@@ -7,6 +7,31 @@ import { copyText, formatDate } from "../utils";
 
 const MESSAGE_LIMIT = 2000;
 
+function DeliveryNote({ card }: { card: CreatedCard }) {
+  if (card.emailStatus === "SENT") {
+    return (
+      <p className="delivery-note is-sent">
+        Emailed to {card.recipientEmail}. We only show the code once, so copy it below in case the
+        message lands in spam.
+      </p>
+    );
+  }
+  if (card.emailStatus === "FAILED") {
+    return (
+      <p className="delivery-note is-failed">
+        We could not email {card.recipientEmail}. Send them the link and code below yourself — the
+        code is only shown once.
+      </p>
+    );
+  }
+  return (
+    <p className="delivery-note">
+      Email delivery is not configured, so nothing was sent. Pass on the link and code below — the
+      code is only shown once.
+    </p>
+  );
+}
+
 export function DashboardPage() {
   const { token, user } = useAuth();
 
@@ -127,10 +152,7 @@ export function DashboardPage() {
               <h2>Ready for {freshCard.recipientName}</h2>
             </div>
           </div>
-          <p className="muted">
-            Send them the link and the access code below. We only show the code once — you can rotate
-            it any time from your sent cards.
-          </p>
+          <DeliveryNote card={freshCard} />
 
           <div className="share-row">
             <code className="share-url">{freshCard.shareUrl}</code>
