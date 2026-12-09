@@ -1733,6 +1733,25 @@ a {
 }
 
 @media (max-width: 600px) {
+  .sleigh-overlay {
+    gap: 0.35rem;
+    padding: 0.6rem 0.9rem;
+  }
+
+  .sleigh-overlay h2 {
+    font-size: 1.15rem;
+  }
+
+  .sleigh-overlay p {
+    font-size: 0.85rem;
+  }
+
+  .sleigh-overlay .btn {
+    margin-top: 0.5rem;
+    padding: 0.55rem 1rem;
+    font-size: 0.85rem;
+  }
+
   .sleigh-controls {
     flex-direction: column;
     align-items: stretch;
@@ -1762,6 +1781,47 @@ a {
 /* Below ~420px every pixel counts: tighten the header so the brand row and the
    controls row stay compact instead of stacking three deep. */
 @media (max-width: 420px) {
+  /* The stage is ~150px tall here: drop the decorative lines and tighten the
+     rest so the start and restart buttons are never clipped. */
+  .sleigh-overlay {
+    gap: 0.2rem;
+    padding: 0.4rem 0.75rem;
+    overflow-y: auto;
+  }
+
+  .sleigh-overlay .eyebrow,
+  .sleigh-overlay > p:not(.sleigh-final) {
+    display: none;
+  }
+
+  .sleigh-overlay h2 {
+    font-size: 1.05rem;
+  }
+
+  .sleigh-final {
+    font-size: 1rem;
+  }
+
+  .sleigh-stats {
+    gap: 1.2rem;
+    margin-top: 0.2rem;
+  }
+
+  .sleigh-stats dt {
+    font-size: 0.55rem;
+    letter-spacing: 0.14em;
+  }
+
+  .sleigh-stats dd {
+    font-size: 1rem;
+  }
+
+  .sleigh-overlay .btn {
+    margin-top: 0.35rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.82rem;
+  }
+
   .site-header {
     padding: 0.65rem 0.85rem;
     row-gap: 0.4rem;
