@@ -137,6 +137,49 @@ export const en = {
   "template.FROST.blurb": "Ice blue and silver",
   "template.CANDY_CANE.name": "Candy cane",
   "template.CANDY_CANE.blurb": "Evergreen, peppermint stripes",
+
+  "nav.play": "Play",
+
+  "game.pageEyebrow": "A little workshop mischief",
+  "game.pageTitle": "Take the sleigh out",
+  "game.pageLede":
+    "A small game between two cards: fly over the village, drop presents for the good children, and keep clear of the rocks the others throw.",
+  "game.rulesTitle": "Rules of the night",
+  "game.rule1Title": "Fly",
+  "game.rule1Body": "Arrow keys, or W and S, or the buttons under the sleigh.",
+  "game.rule2Title": "Drop",
+  "game.rule2Body": "Space, or the present button, releases a gift.",
+  "game.rule3Title": "Aim",
+  "game.rule3Body":
+    "Children with a golden star deserve a present: 100 points, and more for every third in a row.",
+  "game.rule4Title": "Dodge",
+  "game.rule4Body":
+    "Children with a rock are not on the nice list. A present on them costs 50 points, and their rocks cost a heart.",
+  "game.backToCards": "Back to the cards",
+
+  "game.eyebrow": "A midnight flight",
+  "game.readyTitle": "Take the reins",
+  "game.readyBody": "The children are waiting. Drop presents for the good ones and keep clear of the rocks.",
+  "game.start": "Take off",
+  "game.pausedTitle": "Paused",
+  "game.pausedBody": "The sleigh is hovering. Resume when you are ready.",
+  "game.resume": "Resume",
+  "game.overEyebrow": "End of the ride",
+  "game.overTitle": "The sleigh is down",
+  "game.overScore": "You scored {score} points.",
+  "game.overDelivered": "Presents delivered",
+  "game.overStreak": "Longest streak",
+  "game.playAgain": "Fly again",
+  "game.score": "Score",
+  "game.streak": "Streak",
+  "game.pause": "Pause",
+  "game.drop": "Drop a present",
+  "game.up": "Up",
+  "game.down": "Down",
+  "game.hint": "Arrow keys to fly, space to drop a present.",
+  "game.canvasLabel": "Sleigh game. Use the arrow keys to fly and space to drop a present.",
+  "game.announceOver": "Game over. You scored {score} points.",
+  "game.announceHit": "Hit! {count} hearts left.",
 } as const;
 
 export type MessageKey = keyof typeof en;

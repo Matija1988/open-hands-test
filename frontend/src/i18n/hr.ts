@@ -137,4 +137,48 @@ export const hr: Record<MessageKey, string> = {
   "template.FROST.blurb": "Ledeno plava i srebrna",
   "template.CANDY_CANE.name": "Šećerni štapić",
   "template.CANDY_CANE.blurb": "Zimzeleno zelena s prugama",
+
+  "nav.play": "Igraj",
+
+  "game.pageEyebrow": "Zabava iz radionice",
+  "game.pageTitle": "Provozajte se saonicama",
+  "game.pageLede":
+    "Mala igra između dvije čestitke: letite iznad sela, darujte dobru djecu i izbjegavajte kamenje koje bacaju ostali.",
+  "game.rulesTitle": "Pravila noći",
+  "game.rule1Title": "Letite",
+  "game.rule1Body": "Strelice ili W i S, ili gumbi ispod sanjki.",
+  "game.rule2Title": "Bacajte",
+  "game.rule2Body": "Razmaknica ili gumb s darom ispušta poklon.",
+  "game.rule3Title": "Ciljajte",
+  "game.rule3Body":
+    "Djeca sa zlatnom zvijezdom zaslužuju dar: 100 bodova, i više za svaki treći u nizu.",
+  "game.rule4Title": "Izbjegavajte",
+  "game.rule4Body":
+    "Djeca s kamenom nisu bila dobra. Dar bačen na njih odnosi 50 bodova, a njihovo kamenje jedno srce.",
+  "game.backToCards": "Natrag na čestitke",
+
+  "game.eyebrow": "Ponoćna vožnja",
+  "game.readyTitle": "Preuzmite uzde",
+  "game.readyBody":
+    "Djeca vas čekaju. Bacajte darove dobroj djeci i izbjegavajte kamenje onih koji to nisu zaslužili.",
+  "game.start": "Poletite",
+  "game.pausedTitle": "Pauza",
+  "game.pausedBody": "Vožnja je zaustavljena. Nastavite kad budete spremni.",
+  "game.resume": "Nastavite",
+  "game.overEyebrow": "Kraj vožnje",
+  "game.overTitle": "Sanjke su na zemlji",
+  "game.overScore": "Osvojili ste {score} bodova.",
+  "game.overDelivered": "Dostavljeni darovi",
+  "game.overStreak": "Najdulji niz",
+  "game.playAgain": "Letite ponovno",
+  "game.score": "Bodovi",
+  "game.streak": "Niz",
+  "game.pause": "Pauza",
+  "game.drop": "Baci dar",
+  "game.up": "Gore",
+  "game.down": "Dolje",
+  "game.hint": "Strelice za let, razmaknica za dar.",
+  "game.canvasLabel": "Igra saonicama. Strelice gore i dolje za let, razmaknica za bacanje dara.",
+  "game.announceOver": "Igra je gotova. Osvojili ste {score} bodova.",
+  "game.announceHit": "Pogodak! Preostalo srca: {count}.",
 };

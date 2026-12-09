@@ -7,6 +7,7 @@ import { I18nProvider } from "./i18n/I18nContext";
 import { useI18n } from "./i18n/I18nContext";
 import { AuthPage } from "./pages/AuthPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { SharedCardPage } from "./pages/SharedCardPage";
@@ -33,6 +34,7 @@ function Shell() {
                 </RequireAuth>
               }
             />
+            <Route path="/game" element={<GamePage />} />
             <Route path="/card/:shareToken" element={<SharedCardPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

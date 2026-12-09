@@ -25,6 +25,9 @@ export function SiteHeader() {
       </Link>
 
       <nav className="site-nav" aria-label={t("nav.main")}>
+        <NavLink to="/game" className="nav-link nav-play">
+          {t("nav.play")}
+        </NavLink>
         {user ? (
           <>
             <NavLink to="/dashboard" className="nav-link">

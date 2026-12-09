@@ -20,6 +20,8 @@ code together unseal the card.
    greeting-card animation. The sender can always hand over the link and code instead, which is
    what the UI falls back to when email delivery fails.
 5. The sender sees when the card was first opened, how many times, and can rotate the code.
+6. Anyone can also play **Sleigh Run** at `/game`: fly Santa over the village, drop presents on the
+   good children and dodge the rocks the others throw. The score lives on screen and nowhere else.
 
 ## Project layout
 
@@ -38,7 +40,8 @@ frontend/
   src/api/        typed fetch client with ApiError
   src/auth/       AuthContext (token persistence, session restore)
   src/components/ Snowfall canvas, header, auth guard, icons, ornaments
-  src/pages/      Home, Auth, Dashboard, SharedCard, NotFound
+  src/game/       sleigh game: engine (simulation), render (canvas art), SleighGame (React shell)
+  src/pages/      Home, Auth, Dashboard, SharedCard, Game, NotFound
   src/styles.css  design tokens, layout, animations, responsive rules
 ```
 
@@ -191,6 +194,28 @@ missing string fails the build), an entry in `LANGUAGES`, a `CardLanguage` value
 Server-side validation and error messages are still English; the front end shows them verbatim.
 Translating those would mean sending `Accept-Language` and localising messages in the API, which is
 not done yet.
+
+## The sleigh game
+
+`/game` is a self-contained canvas game. No images, no sprite sheets, no game library: the
+simulation in `src/game/engine.ts` is plain TypeScript with no DOM, and `src/game/render.ts` draws
+everything with canvas paths in the site's palette.
+
+- **Fly** with the arrow keys or W/S, or the buttons under the stage. **Drop a present** with space
+  or the present button. `P` or `Escape` pauses; the game also pauses itself when the tab is hidden.
+- **Good children** carry a golden star: 100 points per delivery, multiplied by 2, 3 or 4 for every
+  third delivery in a row. A present that hits the snow resets the streak.
+- **Bad children** carry a rock and throw it at the sleigh. A present spent on one costs 50 points,
+  and a rock costs one of three hearts. Three hearts gone ends the run.
+- The world speeds up and the bad children grow more common the longer you fly.
+
+The score is deliberately **not persisted**: no API call, no `localStorage`, no account. The game
+works signed out, and the HUD is plain DOM text so it stays crisp and localised while the canvas
+below it is `aria-hidden`. `prefers-reduced-motion` turns off the shake, twinkle and idle bobbing.
+
+The engine is free of DOM calls on purpose, so it can be driven headlessly: a script can step
+`update(state, input, 1/60)` thousands of times and assert on score, hearts and phase without a
+browser.
 
 ## Email delivery
 
