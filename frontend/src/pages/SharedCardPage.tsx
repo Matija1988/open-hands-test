@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { SharedCard } from "../types";
 import { formatDate } from "../utils";
+import { templateClass, templateGlyph } from "../cardTemplates";
 
 export function SharedCardPage() {
   const { shareToken } = useParams<{ shareToken: string }>();
@@ -36,18 +37,21 @@ export function SharedCardPage() {
     return (
       <div className="page shared-page">
         <div className="greeting-wrap">
-          <article className="greeting-card" aria-live="polite">
+          <article
+            className={`greeting-card ${templateClass(card.template)}`}
+            aria-live="polite"
+          >
             <span className="corner corner-tl" aria-hidden="true">
-              ❅
+              {templateGlyph(card.template)}
             </span>
             <span className="corner corner-tr" aria-hidden="true">
-              ❅
+              {templateGlyph(card.template)}
             </span>
             <span className="corner corner-bl" aria-hidden="true">
-              ❅
+              {templateGlyph(card.template)}
             </span>
             <span className="corner corner-br" aria-hidden="true">
-              ❅
+              {templateGlyph(card.template)}
             </span>
 
             <div className="greeting-inner">

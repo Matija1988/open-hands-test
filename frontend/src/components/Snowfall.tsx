@@ -8,7 +8,10 @@ interface Flake {
   drift: number;
   phase: number;
   alpha: number;
-  sparkle: boolean;
+  /** Larger flakes are drawn as six-armed crystals; the rest are soft dots. */
+  crystal: boolean;
+  rotation: number;
+  spin: number;
 }
 
 const MAX_FLAKES = 150;
@@ -28,7 +31,9 @@ function createFlake(width: number, height: number): Flake {
     drift: randomBetween(0.15, 0.9),
     phase: Math.random() * Math.PI * 2,
     alpha: randomBetween(0.35, 0.95),
-    sparkle: radius > 2.1 && Math.random() > 0.55,
+    crystal: radius > 2.05 && Math.random() > 0.45,
+    rotation: Math.random() * Math.PI,
+    spin: randomBetween(-0.0006, 0.0006),
   };
 }
 
@@ -37,32 +42,45 @@ function drawFlake(ctx: CanvasRenderingContext2D, flake: Flake, time: number) {
   ctx.globalAlpha = flake.alpha;
   ctx.translate(flake.x, flake.y);
 
-  if (flake.sparkle) {
-    const pulse = 0.7 + Math.sin(time * 0.002 + flake.phase) * 0.3;
-    const arm = flake.radius * 2.6 * pulse;
-    ctx.strokeStyle = "rgba(226, 240, 255, 0.95)";
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(-arm, 0);
-    ctx.lineTo(arm, 0);
-    ctx.moveTo(0, -arm);
-    ctx.lineTo(0, arm);
-    ctx.stroke();
-  } else {
-    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, flake.radius * 2.4);
-    glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-    glow.addColorStop(0.45, "rgba(214, 232, 255, 0.55)");
-    glow.addColorStop(1, "rgba(214, 232, 255, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, flake.radius * 2.4, 0, Math.PI * 2);
-    ctx.fill();
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, flake.radius * 3);
+  glow.addColorStop(0, "rgba(255, 255, 255, 0.5)");
+  glow.addColorStop(0.5, "rgba(214, 232, 255, 0.16)");
+  glow.addColorStop(1, "rgba(214, 232, 255, 0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, flake.radius * 3, 0, Math.PI * 2);
+  ctx.fill();
 
+  if (flake.crystal) {
+    drawCrystal(ctx, flake, time);
+  } else {
     ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
     ctx.beginPath();
     ctx.arc(0, 0, flake.radius, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.restore();
+}
+
+/** Six arms with side branches. A bare cross reads as a plus sign, which is what this replaces. */
+function drawCrystal(ctx: CanvasRenderingContext2D, flake: Flake, time: number) {
+  const arm = flake.radius * 1.9;
+  ctx.save();
+  ctx.rotate(flake.rotation + time * flake.spin);
+  ctx.strokeStyle = "rgba(240, 248, 255, 0.92)";
+  ctx.lineWidth = Math.max(0.55, flake.radius * 0.22);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (let armIndex = 0; armIndex < 6; armIndex++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -arm);
+    ctx.moveTo(0, -arm * 0.58);
+    ctx.lineTo(-arm * 0.32, -arm * 0.84);
+    ctx.moveTo(0, -arm * 0.58);
+    ctx.lineTo(arm * 0.32, -arm * 0.84);
+  }
+  ctx.stroke();
   ctx.restore();
 }
 

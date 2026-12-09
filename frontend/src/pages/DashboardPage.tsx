@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
+import { CARD_TEMPLATES, templateClass, templateName } from "../cardTemplates";
+import type { CardTemplate } from "../cardTemplates";
 import { useAuth } from "../auth/AuthContext";
 import type { CardSummary, CreatedCard } from "../types";
 import { copyText, formatDate } from "../utils";
@@ -42,6 +44,7 @@ export function DashboardPage() {
   const [recipientName, setRecipientName] = useState("");
   const [recipientEmail, setRecipientEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [template, setTemplate] = useState<CardTemplate>("CLASSIC");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sealing, setSealing] = useState(false);
@@ -91,7 +94,7 @@ export function DashboardPage() {
     setFieldErrors({});
     setFormError(null);
     try {
-      const created = await api.createCard(token, { recipientName, recipientEmail, message });
+      const created = await api.createCard(token, { recipientName, recipientEmail, message, template });
       setFreshCard(created);
       setCards((current) => [
         {
@@ -101,6 +104,7 @@ export function DashboardPage() {
           shareUrl: created.shareUrl,
           createdAt: created.createdAt,
           openCount: 0,
+          template: created.template,
         },
         ...current,
       ]);
@@ -215,6 +219,31 @@ export function DashboardPage() {
               )}
             </div>
 
+            <fieldset className="field template-field">
+              <legend>Card design</legend>
+              <div className="template-grid">
+                {CARD_TEMPLATES.map((option) => (
+                  <label
+                    key={option.id}
+                    className={`template-option${template === option.id ? " is-selected" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="template"
+                      value={option.id}
+                      checked={template === option.id}
+                      onChange={() => setTemplate(option.id)}
+                    />
+                    <span className={`template-swatch ${templateClass(option.id)}`} aria-hidden="true">
+                      {option.glyph}
+                    </span>
+                    <span className="template-name">{option.name}</span>
+                    <span className="template-blurb">{option.blurb}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
             <div className="field">
               <div className="label-row">
                 <label htmlFor="message">Your message</label>
@@ -273,7 +302,8 @@ export function DashboardPage() {
                   <div className="card-row-main">
                     <p className="card-row-name">To {card.recipientName}</p>
                     <p className="card-row-meta">
-                      {card.recipientEmail} · sealed {formatDate(card.createdAt)}
+                      {card.recipientEmail} · {templateName(card.template)} · sealed{" "}
+                      {formatDate(card.createdAt)}
                     </p>
                     <div className="card-row-status">
                       {card.openedAt ? (

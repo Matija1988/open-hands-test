@@ -1,6 +1,7 @@
 package com.example.christmas.card.dto;
 
 import com.example.christmas.mail.EmailDelivery;
+import com.example.christmas.card.CardTemplate;
 import java.time.Instant;
 
 public record CreatedCardResponse(
@@ -11,5 +12,6 @@ public record CreatedCardResponse(
         String shareUrl,
         String accessCode,
         Instant createdAt,
-        EmailDelivery emailStatus) {
+        EmailDelivery emailStatus,
+        CardTemplate template) {
 }

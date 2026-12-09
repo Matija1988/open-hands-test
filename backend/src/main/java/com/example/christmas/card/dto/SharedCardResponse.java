@@ -1,5 +1,6 @@
 package com.example.christmas.card.dto;
 
+import com.example.christmas.card.CardTemplate;
 import java.time.Instant;
 
 public record SharedCardResponse(
@@ -8,5 +9,6 @@ public record SharedCardResponse(
         String message,
         Instant createdAt,
         Instant openedAt,
-        int openCount) {
+        int openCount,
+        CardTemplate template) {
 }

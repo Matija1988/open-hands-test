@@ -65,6 +65,7 @@ public class CardService {
                 request.recipientName().trim(),
                 Emails.normalize(request.recipientEmail()),
                 request.message().trim(),
+                request.template(),
                 generateShareToken(),
                 passwordEncoder.encode(normalizeCode(accessCode))));
 
@@ -74,14 +75,16 @@ public class CardService {
                 card.getRecipientEmail(), sender.getDisplayName(), shareUrl(card), formatCode(accessCode)));
 
         return new CreatedCardResponse(card.getId(), card.getRecipientName(), card.getRecipientEmail(),
-                card.getMessage(), shareUrl(card), formatCode(accessCode), card.getCreatedAt(), delivery);
+                card.getMessage(), shareUrl(card), formatCode(accessCode), card.getCreatedAt(), delivery,
+                card.getTemplate());
     }
 
     @Transactional(readOnly = true)
     public List<CardSummary> listFor(User sender) {
         return cards.findBySenderIdOrderByCreatedAtDesc(sender.getId()).stream()
                 .map(card -> new CardSummary(card.getId(), card.getRecipientName(), card.getRecipientEmail(),
-                        shareUrl(card), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount()))
+                        shareUrl(card), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount(),
+                        card.getTemplate()))
                 .toList();
     }
 
@@ -89,7 +92,7 @@ public class CardService {
     public CardDetail getOwned(User sender, Long id) {
         Card card = findOwned(sender, id);
         return new CardDetail(card.getId(), card.getRecipientName(), card.getRecipientEmail(), card.getMessage(),
-                shareUrl(card), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount());
+                shareUrl(card), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount(), card.getTemplate());
     }
 
     @Transactional
@@ -120,7 +123,8 @@ public class CardService {
         Card opened = cards.findById(card.getId())
                 .orElseThrow(() -> ApiException.notFound("This card could not be found"));
         return new SharedCardResponse(opened.getRecipientName(), opened.getSender().getDisplayName(),
-                opened.getMessage(), opened.getCreatedAt(), opened.getOpenedAt(), opened.getOpenCount());
+                opened.getMessage(), opened.getCreatedAt(), opened.getOpenedAt(), opened.getOpenCount(),
+                opened.getTemplate());
     }
 
     private Card findOwned(User sender, Long id) {

@@ -2,6 +2,7 @@ package com.example.christmas;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,11 +40,19 @@ abstract class ApiTestSupport {
     }
 
     protected JsonNode createCard(Session sender, String recipientName, String message) throws Exception {
-        var response = mvc.perform(postJson("/api/cards", sender.token(), Map.of(
-                        "recipientName", recipientName,
-                        "recipientEmail", "receiver-" + UUID.randomUUID() + "@example.test",
-                        "message", message)))
-                .andReturn().getResponse();
+        return createCard(sender, recipientName, message, null);
+    }
+
+    protected JsonNode createCard(Session sender, String recipientName, String message, String template)
+            throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("recipientName", recipientName);
+        body.put("recipientEmail", "receiver-" + UUID.randomUUID() + "@example.test");
+        body.put("message", message);
+        if (template != null) {
+            body.put("template", template);
+        }
+        var response = mvc.perform(postJson("/api/cards", sender.token(), body)).andReturn().getResponse();
         return read(response.getContentAsString());
     }
 

@@ -21,6 +21,7 @@ create table if not exists card (
     recipient_email  varchar(254)  not null,
     recipient_name   varchar(80)   not null,
     share_token      varchar(64)   not null,
+    template         varchar(20)   not null default 'CLASSIC',
     sender_id        bigint        not null references app_user (id)
 );
 

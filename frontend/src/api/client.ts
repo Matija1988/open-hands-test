@@ -1,3 +1,4 @@
+import type { CardTemplate } from "../cardTemplates";
 import type {
   ApiErrorBody,
   AuthResponse,
@@ -68,7 +69,10 @@ export const api = {
 
   listCards: (token: string) => request<CardSummary[]>("/api/cards", { token }),
 
-  createCard: (token: string, card: { recipientName: string; recipientEmail: string; message: string }) =>
+  createCard: (
+    token: string,
+    card: { recipientName: string; recipientEmail: string; message: string; template: CardTemplate },
+  ) =>
     request<CreatedCard>("/api/cards", { method: "POST", body: card, token }),
 
   rotateCode: (token: string, cardId: number) =>
