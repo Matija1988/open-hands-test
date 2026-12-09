@@ -50,14 +50,6 @@ class CardEmailContentTest {
         assertThat(request.text()).contains("Santa & Co");
     }
 
-    @Test
-    void theCardMessageNeverReachesTheEmail() {
-        LettrEmailRequest request = CardEmailContent.request(PROPERTIES, email(CardLanguage.EN));
-
-        assertThat(request.html()).doesNotContain("fruitcake");
-        assertThat(request.text()).doesNotContain("fruitcake");
-    }
-
     private static CardEmail email(CardLanguage language) {
         return new CardEmail(7L, "Rudolph", "rudolph@example.test", "Santa",
                 "http://localhost:5173/card/token-abc", "ABCD-EFGH", language);

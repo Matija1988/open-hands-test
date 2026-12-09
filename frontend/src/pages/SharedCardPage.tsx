@@ -46,7 +46,11 @@ export function SharedCardPage() {
     return (
       <div className="page shared-page">
         <div className="greeting-wrap">
-          <article className={`greeting-card ${templateClass(card.template)}`} aria-live="polite">
+          <article
+            className={`greeting-card ${templateClass(card.template)}`}
+            lang={cardLocale}
+            aria-live="polite"
+          >
             <span className="corner corner-tl" aria-hidden="true">
               {templateGlyph(card.template)}
             </span>

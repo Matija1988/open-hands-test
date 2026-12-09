@@ -92,18 +92,32 @@ class MailDeliveryTest extends ApiTestSupport {
 
     @Test
     void theCardMessageStaysSealedAndOutOfTheEmail() throws Exception {
-        var sender = registerSender();
+        var sender = registerSender("Mrs Claus");
         String secret = "the-reindeer-knows-" + UUID.randomUUID();
 
-        mvc.perform(postJson("/api/cards", sender.token(), Map.of(
+        var response = mvc.perform(postJson("/api/cards", sender.token(), Map.of(
                         "recipientName", "Rudolph",
                         "recipientEmail", "rudolph-" + UUID.randomUUID() + "@example.test",
                         "message", secret)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andReturn().getResponse();
 
-        JsonNode payload = json.readTree(MAIL.received().get(0).body());
-        assertThat(payload.get("html").asText()).doesNotContain(secret);
-        assertThat(payload.get("text").asText()).doesNotContain(secret);
+        // The premise: the card really carries the message, so its absence below means something.
+        JsonNode card = read(response.getContentAsString());
+        assertThat(card.get("message").asText()).isEqualTo(secret);
+
+        String body = MAIL.received().get(0).body();
+        JsonNode payload = json.readTree(body);
+
+        // The payload really is the invitation, so an empty body cannot satisfy the assertion below.
+        assertThat(body).contains(
+                card.get("shareUrl").asText(),
+                card.get("accessCode").asText(),
+                "Mrs Claus",
+                "Rudolph");
+
+        // The invitation never quotes the card, in any field, not just html and text.
+        assertThat(body).doesNotContain(secret);
     }
 
     @Test
