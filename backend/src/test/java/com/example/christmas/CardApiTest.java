@@ -224,6 +224,40 @@ class CardApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.message").value("Unknown card template"));
     }
 
+    @Test
+    void cardsWithoutALanguageAreEnglish() throws Exception {
+        var sender = registerSender();
+
+        JsonNode card = createCard(sender, "Rudolph", "Ho ho ho");
+
+        assertThat(card.get("language").asText()).isEqualTo("EN");
+    }
+
+    @Test
+    void theChosenLanguageIsStoredAndShownToTheReceiver() throws Exception {
+        var sender = registerSender();
+        JsonNode card = createCard(sender, "Rudolph", "Sretan Božić", "FROST", "HR");
+
+        assertThat(card.get("language").asText()).isEqualTo("HR");
+
+        open(shareToken(card), card.get("accessCode").asText())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.language").value("HR"));
+    }
+
+    @Test
+    void anUnknownLanguageIsRejected() throws Exception {
+        var sender = registerSender();
+
+        mvc.perform(postJson("/api/cards", sender.token(), Map.of(
+                        "recipientName", "Rudolph",
+                        "recipientEmail", "rudolph@example.test",
+                        "message", "Ho ho ho",
+                        "language", "FR")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Unknown card language"));
+    }
+
     private ResultActions open(String shareToken, String code) throws Exception {
         return mvc.perform(postJson("/api/cards/shared/" + shareToken + "/open", null,
                 Map.of("accessCode", code)));

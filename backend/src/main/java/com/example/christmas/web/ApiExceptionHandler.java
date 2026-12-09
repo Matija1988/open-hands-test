@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import com.example.christmas.card.CardLanguage;
 import com.example.christmas.card.CardTemplate;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -42,6 +43,11 @@ public class ApiExceptionHandler {
                 && invalid.getTargetType() == CardTemplate.class) {
             return ResponseEntity.badRequest()
                     .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Unknown card template"));
+        }
+        if (ex.getCause() instanceof InvalidFormatException invalid
+                && invalid.getTargetType() == CardLanguage.class) {
+            return ResponseEntity.badRequest()
+                    .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Unknown card language"));
         }
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Malformed request body"));

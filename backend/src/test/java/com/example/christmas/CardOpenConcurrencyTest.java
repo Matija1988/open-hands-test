@@ -34,7 +34,7 @@ class CardOpenConcurrencyTest {
         User sender = users.save(new User("concurrent-" + UUID.randomUUID() + "@example.test",
                 "unused-hash", "Concurrent Sender"));
         var created = cardService.create(sender,
-                new CreateCardRequest("Rudolph", "rudolph@example.test", "Merry Christmas", null));
+                new CreateCardRequest("Rudolph", "rudolph@example.test", "Merry Christmas", null, null));
         String shareToken = created.shareUrl().substring(created.shareUrl().lastIndexOf('/') + 1);
 
         ExecutorService pool = Executors.newFixedThreadPool(PARALLEL_OPENS);

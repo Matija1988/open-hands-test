@@ -2,12 +2,16 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
+import { templateClass, templateGlyph } from "../cardTemplates";
+import { useI18n } from "../i18n/I18nContext";
+import { localeOf } from "../i18n/languages";
+import { translate } from "../i18n/messages";
 import type { SharedCard } from "../types";
 import { formatDate } from "../utils";
-import { templateClass, templateGlyph } from "../cardTemplates";
 
 export function SharedCardPage() {
   const { shareToken } = useParams<{ shareToken: string }>();
+  const { locale, t } = useI18n();
   const [code, setCode] = useState("");
   const [card, setCard] = useState<SharedCard | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +30,7 @@ export function SharedCardPage() {
         setError(failure.message);
         if (failure.status === 429) setLocked(true);
       } else {
-        setError("Something went wrong. Please try again.");
+        setError(t("card.genericError"));
       }
     } finally {
       setSubmitting(false);
@@ -34,13 +38,15 @@ export function SharedCardPage() {
   };
 
   if (card) {
+    // The card itself speaks the language the sender chose; the page around it speaks the reader's.
+    const cardLocale = localeOf(card.language);
+    const cardText = (key: Parameters<typeof translate>[1], values?: Record<string, string | number>) =>
+      translate(card.language, key, values);
+
     return (
       <div className="page shared-page">
         <div className="greeting-wrap">
-          <article
-            className={`greeting-card ${templateClass(card.template)}`}
-            aria-live="polite"
-          >
+          <article className={`greeting-card ${templateClass(card.template)}`} aria-live="polite">
             <span className="corner corner-tl" aria-hidden="true">
               {templateGlyph(card.template)}
             </span>
@@ -55,24 +61,28 @@ export function SharedCardPage() {
             </span>
 
             <div className="greeting-inner">
-              <p className="greeting-to">To {card.recipientName}</p>
-              <h1 className="greeting-title">Merry Christmas</h1>
+              <p className="greeting-to">{cardText("card.to", { name: card.recipientName })}</p>
+              <h1 className="greeting-title">{cardText("card.title")}</h1>
               <div className="greeting-rule" aria-hidden="true">
                 <span>❄</span>
               </div>
               <p className="greeting-message">{card.message}</p>
               <p className="greeting-from">— {card.senderName}</p>
-              <p className="greeting-date">Sealed {formatDate(card.createdAt)}</p>
+              <p className="greeting-date">
+                {cardText("card.sealedOn", { date: formatDate(card.createdAt, cardLocale) })}
+              </p>
             </div>
           </article>
 
           <div className="after-card">
             <p className="muted">
-              Opened {formatDate(card.openedAt)} · {card.openCount}{" "}
-              {card.openCount === 1 ? "visit" : "visits"}
+              {t("card.openedOn", { date: formatDate(card.openedAt, locale) })} ·{" "}
+              {card.openCount === 1
+                ? t("card.visitsOne", { count: card.openCount })
+                : t("card.visitsMany", { count: card.openCount })}
             </p>
             <Link className="btn btn-ghost" to="/register">
-              Send one back
+              {t("card.sendBack")}
             </Link>
           </div>
         </div>
@@ -91,15 +101,17 @@ export function SharedCardPage() {
         </div>
 
         <div className="unseal-panel panel">
-          <p className="eyebrow">A card is waiting</p>
-          <h1>Break the seal</h1>
+          <p className="eyebrow">{t("card.waiting")}</p>
+          <h1>{t("card.breakSeal")}</h1>
           <p className="lede">
-            Enter the access code the sender shared with you. It looks like <strong>ABCD-EFGH</strong>.
+            {t("card.ledeBefore")}
+            <strong>ABCD-EFGH</strong>
+            {t("card.ledeAfter")}
           </p>
 
           <form onSubmit={handleSubmit} noValidate>
             <div className="field">
-              <label htmlFor="accessCode">Access code</label>
+              <label htmlFor="accessCode">{t("card.accessCode")}</label>
               <input
                 id="accessCode"
                 className="code-input"
@@ -126,12 +138,13 @@ export function SharedCardPage() {
               className="btn btn-primary btn-block"
               disabled={submitting || locked}
             >
-              {submitting ? "Unsealing…" : locked ? "Please try again later" : "Open my card"}
+              {submitting ? t("card.unsealing") : locked ? t("card.locked") : t("card.open")}
             </button>
           </form>
 
           <p className="auth-switch">
-            Sender? <Link to="/login">Sign in</Link> to check if it has been read.
+            {t("card.senderPrompt")} <Link to="/login">{t("card.signIn")}</Link>{" "}
+            {t("card.signInToCheck")}
           </p>
         </div>
       </div>

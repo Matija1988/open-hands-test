@@ -2,6 +2,7 @@ package com.example.christmas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.christmas.card.CardLanguage;
 import com.example.christmas.mail.CardEmail;
 import com.example.christmas.mail.EmailDelivery;
 import com.example.christmas.mail.LettrMailSender;
@@ -20,7 +21,7 @@ import org.springframework.web.client.RestClient;
 class LettrMailSenderTest {
 
     private static final CardEmail EMAIL = new CardEmail(7L, "Rudolph", "rudolph@example.test",
-            "Santa", "http://localhost:5173/card/token-abc", "ABCD-EFGH");
+            "Santa", "http://localhost:5173/card/token-abc", "ABCD-EFGH", CardLanguage.EN);
 
     @Test
     void anUnexpectedClientFailureFailsTheDeliveryInsteadOfThrowing() {

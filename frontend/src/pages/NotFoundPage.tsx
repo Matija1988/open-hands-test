@@ -1,13 +1,16 @@
 import { Link } from "react-router-dom";
+import { useI18n } from "../i18n/I18nContext";
 
 export function NotFoundPage() {
+  const { t } = useI18n();
+
   return (
     <div className="page not-found">
-      <p className="eyebrow">Lost in the snow</p>
-      <h1>This page has drifted away.</h1>
-      <p className="lede">The link may be mistyped, or the card may have melted.</p>
+      <p className="eyebrow">{t("nf.eyebrow")}</p>
+      <h1>{t("nf.title")}</h1>
+      <p className="lede">{t("nf.lede")}</p>
       <Link className="btn btn-primary" to="/">
-        Back to the fireplace
+        {t("nf.back")}
       </Link>
     </div>
   );

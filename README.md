@@ -12,7 +12,7 @@ code together unseal the card.
 1. A sender registers or signs in (email + password).
 2. They write a card for a named recipient, with the recipient's email, and pick one of four
    designs: Classic (cream paper), Midnight (night sky), Frost (ice blue) or Candy cane
-   (evergreen stripes).
+   (evergreen stripes). They also pick the language of the card: English, Croatian or German.
 3. The API seals the card, emails the recipient a link and code, and returns:
    - a share link containing a 192-bit random token, and
    - an 8-character access code, shown **once**.
@@ -144,7 +144,7 @@ tokens are invalidated on restart.
 | `POST` | `/api/auth/login` | — | Exchange credentials for a JWT. |
 | `GET` | `/api/auth/me` | Bearer | Current sender. |
 | `GET` | `/api/health` | — | Liveness probe. |
-| `POST` | `/api/cards` | Bearer | Seal a card; returns share URL, one-time code and `emailStatus`. Optional `template`. |
+| `POST` | `/api/cards` | Bearer | Seal a card; returns share URL, one-time code and `emailStatus`. Optional `template` and `language`. |
 | `GET` | `/api/cards` | Bearer | The sender's own cards with open stats. |
 | `GET` | `/api/cards/{id}` | Bearer | One owned card (404 for other senders' cards). |
 | `POST` | `/api/cards/{id}/code` | Bearer | Rotate the access code; old code stops working. |
@@ -159,16 +159,38 @@ curl -X POST localhost:8080/api/auth/register \
 
 curl -X POST localhost:8080/api/cards \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"recipientName":"Rudolph","recipientEmail":"rudolph@example.com","message":"Merry Christmas!","template":"MIDNIGHT"}'
+  -d '{"recipientName":"Rudolph","recipientEmail":"rudolph@example.com","message":"Merry Christmas!","template":"MIDNIGHT","language":"HR"}'
 
 curl -X POST localhost:8080/api/cards/shared/$SHARE_TOKEN/open \
   -H 'Content-Type: application/json' -d '{"accessCode":"ABCD-EFGH"}'
 ```
 
-`template` is one of `CLASSIC`, `MIDNIGHT`, `FROST` or `CANDY_CANE`. It is optional and defaults to
-`CLASSIC`, so existing clients keep working; an unknown value is rejected with 400. The chosen
-design is stored with the card and returned to the recipient, so the sender's choice is what the
-receiver sees.
+`template` is one of `CLASSIC`, `MIDNIGHT`, `FROST` or `CANDY_CANE`, and `language` is one of `EN`,
+`HR` or `DE`. Both are optional and default to `CLASSIC` and `EN`, so existing clients keep working;
+an unknown value is rejected with 400. Both are stored with the card and returned to the recipient,
+so the sender's choice is what the receiver sees.
+
+## Languages
+
+The interface, the card and the invitation email are available in English, Croatian and German.
+
+- **Interface language** is a reader preference. The switcher in the header changes it immediately,
+  stores it in `localStorage` under `evergreen.language`, and sets `<html lang>`; English is the
+  default. It is per browser, not per account.
+- **Card language** is chosen per card in the composer and defaults to the interface language. It
+  decides the card's fixed wording ("Merry Christmas" → "Sretan Božić" → "Frohe Weihnachten"), the
+  date format inside the card, and the language of the invitation email. The sender writes the
+  message itself, so this is what the recipient reads.
+- The two are independent on purpose: a Croatian sender can open an English page and send a German
+  card to a German-speaking recipient.
+
+Adding a language means adding `frontend/src/i18n/<code>.ts` (typed against `MessageKey`, so a
+missing string fails the build), an entry in `LANGUAGES`, a `CardLanguage` value, and a
+`CardEmailCopy` constant on the server.
+
+Server-side validation and error messages are still English; the front end shows them verbatim.
+Translating those would mean sending `Accept-Language` and localising messages in the API, which is
+not done yet.
 
 ## Email delivery
 

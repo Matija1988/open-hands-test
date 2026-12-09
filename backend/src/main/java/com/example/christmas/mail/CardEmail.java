@@ -1,5 +1,7 @@
 package com.example.christmas.mail;
 
+import com.example.christmas.card.CardLanguage;
+
 /** Everything needed to invite a recipient: the sealed link and the code that opens it. */
 public record CardEmail(
         Long cardId,
@@ -7,7 +9,8 @@ public record CardEmail(
         String recipientEmail,
         String senderName,
         String shareUrl,
-        String accessCode) {
+        String accessCode,
+        CardLanguage language) {
 
     /** The random part of the share link, masked from logs just like the code. */
     public String shareToken() {

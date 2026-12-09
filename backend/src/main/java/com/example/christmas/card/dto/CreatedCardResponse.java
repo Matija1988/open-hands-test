@@ -1,6 +1,7 @@
 package com.example.christmas.card.dto;
 
 import com.example.christmas.mail.EmailDelivery;
+import com.example.christmas.card.CardLanguage;
 import com.example.christmas.card.CardTemplate;
 import java.time.Instant;
 
@@ -13,5 +14,6 @@ public record CreatedCardResponse(
         String accessCode,
         Instant createdAt,
         EmailDelivery emailStatus,
-        CardTemplate template) {
+        CardTemplate template,
+        CardLanguage language) {
 }

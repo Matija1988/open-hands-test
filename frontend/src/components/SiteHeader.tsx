@@ -1,8 +1,11 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { useI18n } from "../i18n/I18nContext";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function SiteHeader() {
   const { user, signOut } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   const handleSignOut = () => {
@@ -12,7 +15,7 @@ export function SiteHeader() {
 
   return (
     <header className="site-header">
-      <Link to="/" className="brand" aria-label="Evergreen and Ink, home">
+      <Link to="/" className="brand" aria-label={t("brand.homeAria")}>
         <span className="brand-mark" aria-hidden="true">
           ❄
         </span>
@@ -21,29 +24,30 @@ export function SiteHeader() {
         </span>
       </Link>
 
-      <nav className="site-nav" aria-label="Main">
+      <nav className="site-nav" aria-label={t("nav.main")}>
         {user ? (
           <>
             <NavLink to="/dashboard" className="nav-link">
-              My cards
+              {t("nav.myCards")}
             </NavLink>
             <span className="nav-user" title={user.email}>
               {user.displayName}
             </span>
             <button type="button" className="btn btn-ghost btn-sm" onClick={handleSignOut}>
-              Sign out
+              {t("nav.signOut")}
             </button>
           </>
         ) : (
           <>
             <NavLink to="/login" className="nav-link">
-              Sign in
+              {t("nav.signIn")}
             </NavLink>
             <Link to="/register" className="btn btn-primary btn-sm">
-              Write a card
+              {t("nav.writeCard")}
             </Link>
           </>
         )}
+        <LanguageSwitcher />
       </nav>
     </header>
   );

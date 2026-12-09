@@ -1,6 +1,6 @@
-export function formatDate(value?: string): string {
+export function formatDate(value: string | undefined, locale: string): string {
   if (!value) return "—";
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(value),
   );
 }

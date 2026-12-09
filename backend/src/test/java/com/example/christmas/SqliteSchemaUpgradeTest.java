@@ -20,8 +20,9 @@ class SqliteSchemaUpgradeTest {
 
         upgrade(jdbc);
 
-        assertThat(columns(jdbc)).contains("template");
+        assertThat(columns(jdbc)).contains("template", "language");
         assertThat(jdbc.queryForObject("select template from card", String.class)).isEqualTo("CLASSIC");
+        assertThat(jdbc.queryForObject("select language from card", String.class)).isEqualTo("EN");
     }
 
     @Test
@@ -31,15 +32,17 @@ class SqliteSchemaUpgradeTest {
                 create table card (
                     id integer primary key,
                     message varchar(2000) not null,
-                    template varchar(20) not null default 'CLASSIC'
+                    template varchar(20) not null default 'CLASSIC',
+                    language varchar(5) not null default 'EN'
                 )
                 """);
-        jdbc.update("insert into card (message, template) values ('new', 'FROST')");
+        jdbc.update("insert into card (message, template, language) values ('new', 'FROST', 'DE')");
 
         upgrade(jdbc);
         upgrade(jdbc);
 
         assertThat(jdbc.queryForObject("select template from card", String.class)).isEqualTo("FROST");
+        assertThat(jdbc.queryForObject("select language from card", String.class)).isEqualTo("DE");
     }
 
     private static void upgrade(JdbcTemplate jdbc) {
