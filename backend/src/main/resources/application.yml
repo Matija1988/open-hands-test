@@ -8,13 +8,20 @@ spring:
   application:
     name: christmas-cards
   datasource:
-    url: ${DB_URL:jdbc:h2:mem:christmas;DB_CLOSE_DELAY=-1}
-    username: ${DB_USERNAME:sa}
-    password: ${DB_PASSWORD:}
+    url: ${DB_URL:jdbc:sqlite:christmas.db}
+    hikari:
+      # SQLite permits one writer and answers a competing write with SQLITE_BUSY rather than
+      # waiting, so a single connection serializes statements instead of failing under load.
+      maximum-pool-size: 1
+      # SQLite leaves foreign keys off by default, which would drop the card -> sender link.
+      connection-init-sql: PRAGMA foreign_keys = ON
   jpa:
     hibernate:
       ddl-auto: update
     open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
   jackson:
     default-property-inclusion: non_null
 

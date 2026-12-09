@@ -5,7 +5,7 @@ receive a share link plus a one-time access code. The recipient needs no account
 code together unseal the card.
 
 - **Front end:** React 18 + TypeScript + Vite, animated canvas snowfall, festive CSS theme.
-- **Back end:** Java 21 + Spring Boot 3 (Web, Security, Data JPA), H2 in-memory database.
+- **Back end:** Java 21 + Spring Boot 3 (Web, Security, Data JPA), SQLite database file.
 
 ## What it does
 
@@ -58,8 +58,13 @@ cd backend                 # the folder containing pom.xml - not backend/src
 ./mvnw spring-boot:run     # Windows PowerShell: .\mvnw.cmd spring-boot:run
 ```
 
-Data lives in an in-memory H2 database and resets on restart. Health check:
-`curl http://localhost:8080/api/health`.
+Data lives in a SQLite file, `christmas.db` in the working directory, and survives restarts.
+Delete the file to start over; copy it to back the data up. The schema is created from the JPA
+entities on first start. Health check: `curl http://localhost:8080/api/health`.
+
+SQLite allows one writer at a time, so the connection pool is capped at one connection: statements
+queue instead of failing with `SQLITE_BUSY`. That is ample for a single instance, and the limit is
+the reason to move to Postgres before running replicas.
 
 ### Front end (port 5173)
 
@@ -109,7 +114,7 @@ Use `npm.cmd install` and `npm.cmd run dev`.
 | `JWT_TTL_MINUTES` | `120` | Token lifetime. |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:4173` | Comma-separated allowed origins. |
 | `SHARE_BASE_URL` | `http://localhost:5173/card` | Prefix used to build the share link. |
-| `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | H2 in-memory | Point at Postgres/MySQL for persistence. |
+| `DB_URL` | `jdbc:sqlite:christmas.db` | Database location. Its parent directory must exist. |
 | `LETTR_API_KEY` | empty | API key for [Lettr](https://lettr.com). Empty disables sending. |
 | `LETTR_BASE_URL` | `https://app.lettr.com/api` | Provider base URL; override for a stub in tests. |
 | `MAIL_FROM` / `MAIL_FROM_NAME` | `cards@example.com` / `Christmas Cards` | Sender address, on a domain verified with Lettr. |
@@ -253,6 +258,7 @@ and messages). React renders card text as text, so messages cannot inject markup
 - The sign-in throttle keys the address bucket on the socket address. Behind a reverse proxy, enable
   forwarded headers (`server.forward-headers-strategy=framework`) so it sees the client, and make
   sure the proxy overwrites any incoming `X-Forwarded-For` rather than appending to it.
-- H2 in-memory is for the demo; point `DB_URL` at a real database before deploying.
+- SQLite serializes writers and the pool holds a single connection, so throughput is bounded by
+  database work. Fine for one instance; use Postgres when you need replicas or write concurrency.
 - Share links and codes are delivered by the sender out-of-band. Email delivery would be the natural
   next step, and should use a separate short-lived link rather than the raw code.
