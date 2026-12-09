@@ -139,4 +139,48 @@ export const de: Record<MessageKey, string> = {
   "template.FROST.blurb": "Eisblau und silbern",
   "template.CANDY_CANE.name": "Zuckerstange",
   "template.CANDY_CANE.blurb": "Tannengrün mit Streifen",
+
+  "nav.play": "Spiel",
+
+  "game.pageEyebrow": "Werkstattspaß",
+  "game.pageTitle": "Eine Runde mit dem Schlitten",
+  "game.pageLede":
+    "Ein kleines Spiel zwischen zwei Karten: Fliegen Sie über das Dorf, beschenken Sie die braven Kinder und weichen Sie den Steinen der anderen aus.",
+  "game.rulesTitle": "Regeln der Nacht",
+  "game.rule1Title": "Fliegen",
+  "game.rule1Body": "Pfeiltasten oder W und S, oder die Tasten unter dem Schlitten.",
+  "game.rule2Title": "Werfen",
+  "game.rule2Body": "Leertaste oder die Geschenk-Taste lässt ein Geschenk fallen.",
+  "game.rule3Title": "Zielen",
+  "game.rule3Body":
+    "Kinder mit einem goldenen Stern bekommen ein Geschenk: 100 Punkte, mehr für jedes dritte in Folge.",
+  "game.rule4Title": "Ausweichen",
+  "game.rule4Body":
+    "Kinder mit einem Stein gehören nicht zur braven Liste. Ein Geschenk auf sie kostet 50 Punkte, ihre Steine kosten ein Herz.",
+  "game.backToCards": "Zurück zu den Karten",
+
+  "game.eyebrow": "Mitternachtsfahrt",
+  "game.readyTitle": "Übernehmen Sie die Zügel",
+  "game.readyBody":
+    "Die Kinder warten. Werfen Sie Geschenke für die braven und weichen Sie den Steinen der anderen aus.",
+  "game.start": "Abheben",
+  "game.pausedTitle": "Pause",
+  "game.pausedBody": "Die Fahrt steht. Weiter, wenn Sie bereit sind.",
+  "game.resume": "Weiter",
+  "game.overEyebrow": "Fahrtende",
+  "game.overTitle": "Der Schlitten ist gelandet",
+  "game.overScore": "Sie haben {score} Punkte gesammelt.",
+  "game.overDelivered": "Geschenke verteilt",
+  "game.overStreak": "Längste Serie",
+  "game.playAgain": "Noch einmal fliegen",
+  "game.score": "Punkte",
+  "game.streak": "Serie",
+  "game.pause": "Pause",
+  "game.drop": "Geschenk werfen",
+  "game.up": "Hoch",
+  "game.down": "Runter",
+  "game.hint": "Pfeiltasten zum Fliegen, Leertaste für ein Geschenk.",
+  "game.canvasLabel": "Schlittenspiel. Mit den Pfeiltasten fliegen, mit der Leertaste ein Geschenk werfen.",
+  "game.announceOver": "Spiel vorbei. Sie haben {score} Punkte gesammelt.",
+  "game.announceHit": "Treffer! Verbleibende Herzen: {count}.",
 };

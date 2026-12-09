@@ -43,3 +43,13 @@ export function LockIcon({ size = 22 }: IconProps) {
     </svg>
   );
 }
+
+export function GiftIcon({ size = 20 }: IconProps) {
+  return (
+    <svg {...baseProps(size)}>
+      <rect x="3" y="9" width="18" height="11" rx="2" />
+      <path d="M3 13h18M12 9v11" />
+      <path d="M12 9C9.5 9 7.5 7.8 7.5 6.2A2.2 2.2 0 0 1 12 5.4a2.2 2.2 0 0 1 4.5.8C16.5 7.8 14.5 9 12 9Z" />
+    </svg>
+  );
+}

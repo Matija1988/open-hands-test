@@ -1456,7 +1456,11 @@ a {
 }
 
 @media (max-width: 600px) {
+  /* Brand on the first line, controls on the second: four items plus a brand
+     do not fit on one 390px row, and squeezing them clips the language menu. */
   .site-header {
+    flex-wrap: wrap;
+    row-gap: 0.55rem;
     padding: 0.8rem 1rem;
   }
 
@@ -1465,7 +1469,19 @@ a {
   }
 
   .site-nav {
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 100%;
+    gap: 0.5rem 0.8rem;
+  }
+
+  .nav-link,
+  .site-nav .btn {
+    white-space: nowrap;
+  }
+
+  .language-switcher {
+    flex-shrink: 0;
   }
 
   .nav-user {
@@ -1494,6 +1510,339 @@ a {
   .ornament-2,
   .ornament-4 {
     display: none;
+  }
+}
+
+/* ---------- Sleigh game ---------- */
+.sleigh {
+  margin-top: 1.8rem;
+  padding: clamp(0.6rem, 1.4vw, 1rem);
+}
+
+.sleigh-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(242, 207, 126, 0.22);
+  border-radius: 16px;
+  background: #04121a;
+  outline: none;
+}
+
+.sleigh-stage:focus-visible {
+  box-shadow: 0 0 0 3px rgba(242, 207, 126, 0.55);
+}
+
+.sleigh-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.sleigh-hud {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem 1.1rem;
+  pointer-events: none;
+}
+
+.sleigh-score {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sleigh-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(234, 242, 255, 0.62);
+}
+
+.sleigh-score strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.6vw, 1.85rem);
+  line-height: 1;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.sleigh-multiplier {
+  padding: 0.22rem 0.62rem;
+  border: 1px solid rgba(242, 207, 126, 0.45);
+  border-radius: 999px;
+  background: rgba(242, 207, 126, 0.1);
+  color: var(--gold);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sleigh-hearts {
+  display: flex;
+  gap: 0.32rem;
+  margin-left: auto;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: rgba(234, 242, 255, 0.16);
+}
+
+.sleigh-hearts .heart.is-full {
+  color: #e2554c;
+  text-shadow: 0 0 14px rgba(226, 85, 76, 0.55);
+}
+
+.sleigh-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1.5rem;
+  text-align: center;
+  background: radial-gradient(circle at 50% 38%, rgba(6, 24, 34, 0.7), rgba(3, 12, 20, 0.93));
+  backdrop-filter: blur(2px);
+}
+
+.sleigh-overlay h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3.4vw, 2.2rem);
+  color: var(--snow);
+}
+
+.sleigh-overlay p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--snow-dim);
+}
+
+.sleigh-overlay .eyebrow {
+  margin: 0;
+}
+
+.sleigh-overlay .btn {
+  margin-top: 0.9rem;
+}
+
+.sleigh-final {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--gold);
+}
+
+.sleigh-stats {
+  display: flex;
+  gap: 2.2rem;
+  margin: 0.5rem 0 0;
+}
+
+.sleigh-stats dt {
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(234, 242, 255, 0.6);
+}
+
+.sleigh-stats dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--snow);
+}
+
+.sleigh-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0.3rem 0.1rem;
+}
+
+.sleigh-pad {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sleigh-pad .btn {
+  min-width: 3.1rem;
+  min-height: 2.9rem;
+  font-size: 1.05rem;
+}
+
+.sleigh-drop {
+  min-width: 11rem;
+}
+
+.sleigh-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sleigh-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--snow-dim);
+}
+
+.game-rules {
+  margin-top: 1.8rem;
+}
+
+.game-rules h2 {
+  margin: 0 0 1.2rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+.game-rules ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-rules li {
+  display: flex;
+  gap: 0.85rem;
+}
+
+.game-rules h3 {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+}
+
+.game-rules p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--snow-dim);
+}
+
+.game-back {
+  margin-top: 1.8rem;
+}
+
+@media (max-width: 600px) {
+  .sleigh-overlay {
+    gap: 0.35rem;
+    padding: 0.6rem 0.9rem;
+  }
+
+  .sleigh-overlay h2 {
+    font-size: 1.15rem;
+  }
+
+  .sleigh-overlay p {
+    font-size: 0.85rem;
+  }
+
+  .sleigh-overlay .btn {
+    margin-top: 0.5rem;
+    padding: 0.55rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .sleigh-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Arrows side by side, the present button on its own full-width row. */
+  .sleigh-pad {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .sleigh-drop {
+    grid-column: 1 / -1;
+    white-space: nowrap;
+  }
+
+  .sleigh-meta {
+    justify-content: space-between;
+  }
+
+  .game-rules ol {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Below ~420px every pixel counts: tighten the header so the brand row and the
+   controls row stay compact instead of stacking three deep. */
+@media (max-width: 420px) {
+  /* The stage is ~150px tall here: drop the decorative lines and tighten the
+     rest so the start and restart buttons are never clipped. */
+  .sleigh-overlay {
+    gap: 0.2rem;
+    padding: 0.4rem 0.75rem;
+    overflow-y: auto;
+  }
+
+  .sleigh-overlay .eyebrow,
+  .sleigh-overlay > p:not(.sleigh-final) {
+    display: none;
+  }
+
+  .sleigh-overlay h2 {
+    font-size: 1.05rem;
+  }
+
+  .sleigh-final {
+    font-size: 1rem;
+  }
+
+  .sleigh-stats {
+    gap: 1.2rem;
+    margin-top: 0.2rem;
+  }
+
+  .sleigh-stats dt {
+    font-size: 0.55rem;
+    letter-spacing: 0.14em;
+  }
+
+  .sleigh-stats dd {
+    font-size: 1rem;
+  }
+
+  .sleigh-overlay .btn {
+    margin-top: 0.35rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.82rem;
+  }
+
+  .site-header {
+    padding: 0.65rem 0.85rem;
+    row-gap: 0.4rem;
+  }
+
+  .site-nav {
+    gap: 0.4rem 0.6rem;
+  }
+
+  .nav-link {
+    font-size: 0.88rem;
+  }
+
+  .site-nav .btn-sm {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  .language-select {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.5rem;
   }
 }
 
