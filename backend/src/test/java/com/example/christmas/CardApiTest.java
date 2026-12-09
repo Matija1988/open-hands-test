@@ -190,6 +190,40 @@ class CardApiTest extends ApiTestSupport {
                 .andExpect(status().isMethodNotAllowed());
     }
 
+    @Test
+    void cardsWithoutATemplateAreClassic() throws Exception {
+        var sender = registerSender();
+
+        JsonNode card = createCard(sender, "Rudolph", "Ho ho ho");
+
+        assertThat(card.get("template").asText()).isEqualTo("CLASSIC");
+    }
+
+    @Test
+    void theChosenTemplateIsStoredAndShownToTheReceiver() throws Exception {
+        var sender = registerSender();
+        JsonNode card = createCard(sender, "Rudolph", "Ho ho ho", "MIDNIGHT");
+
+        assertThat(card.get("template").asText()).isEqualTo("MIDNIGHT");
+
+        open(shareToken(card), card.get("accessCode").asText())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.template").value("MIDNIGHT"));
+    }
+
+    @Test
+    void anUnknownTemplateIsRejected() throws Exception {
+        var sender = registerSender();
+
+        mvc.perform(postJson("/api/cards", sender.token(), Map.of(
+                        "recipientName", "Rudolph",
+                        "recipientEmail", "rudolph@example.test",
+                        "message", "Ho ho ho",
+                        "template", "TINSEL")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Unknown card template"));
+    }
+
     private ResultActions open(String shareToken, String code) throws Exception {
         return mvc.perform(postJson("/api/cards/shared/" + shareToken + "/open", null,
                 Map.of("accessCode", code)));

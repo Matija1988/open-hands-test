@@ -1,5 +1,6 @@
 package com.example.christmas.card.dto;
 
+import com.example.christmas.card.CardTemplate;
 import java.time.Instant;
 
 public record CardDetail(
@@ -10,5 +11,6 @@ public record CardDetail(
         String shareUrl,
         Instant createdAt,
         Instant openedAt,
-        int openCount) {
+        int openCount,
+        CardTemplate template) {
 }

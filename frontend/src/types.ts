@@ -1,3 +1,5 @@
+import type { CardTemplate } from "./cardTemplates";
+
 export interface User {
   id: number;
   email: string;
@@ -21,6 +23,7 @@ export interface CreatedCard {
   accessCode: string;
   createdAt: string;
   emailStatus: EmailDelivery;
+  template: CardTemplate;
 }
 
 export interface CardSummary {
@@ -31,6 +34,7 @@ export interface CardSummary {
   createdAt: string;
   openedAt?: string;
   openCount: number;
+  template: CardTemplate;
 }
 
 export interface SharedCard {
@@ -40,6 +44,7 @@ export interface SharedCard {
   createdAt: string;
   openedAt?: string;
   openCount: number;
+  template: CardTemplate;
 }
 
 export interface ApiErrorBody {
