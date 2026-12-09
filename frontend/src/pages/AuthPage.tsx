@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import { useI18n } from "../i18n/I18nContext";
 
 interface AuthPageProps {
   mode: "login" | "register";
@@ -11,6 +12,7 @@ interface AuthPageProps {
 export function AuthPage({ mode }: AuthPageProps) {
   const isRegister = mode === "register";
   const { signIn, signUp } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = (location.state as { from?: string } | null)?.from ?? "/dashboard";
@@ -39,7 +41,7 @@ export function AuthPage({ mode }: AuthPageProps) {
         setFieldErrors(error.fieldErrors);
         setFormError(error.message);
       } else {
-        setFormError("Something went wrong. Please try again.");
+        setFormError(t("auth.genericError"));
       }
     } finally {
       setSubmitting(false);
@@ -49,18 +51,16 @@ export function AuthPage({ mode }: AuthPageProps) {
   return (
     <div className="page auth-page">
       <div className="auth-panel panel">
-        <p className="eyebrow">{isRegister ? "Join the workshop" : "Welcome back"}</p>
-        <h1>{isRegister ? "Start sending Christmas cards" : "Sign in to your cards"}</h1>
-        <p className="auth-sub">
-          {isRegister
-            ? "One account, as many cards as you like."
-            : "Your sealed cards are waiting in your workshop."}
+        <p className="eyebrow">
+          {isRegister ? t("auth.joinEyebrow") : t("auth.welcomeEyebrow")}
         </p>
+        <h1>{isRegister ? t("auth.registerTitle") : t("auth.loginTitle")}</h1>
+        <p className="auth-sub">{isRegister ? t("auth.registerSub") : t("auth.loginSub")}</p>
 
         <form onSubmit={handleSubmit} noValidate>
           {isRegister && (
             <div className="field">
-              <label htmlFor="displayName">Your name</label>
+              <label htmlFor="displayName">{t("auth.name")}</label>
               <input
                 id="displayName"
                 name="displayName"
@@ -76,7 +76,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           )}
 
           <div className="field">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">{t("auth.email")}</label>
             <input
               id="email"
               name="email"
@@ -91,7 +91,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           </div>
 
           <div className="field">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{t("auth.password")}</label>
             <input
               id="password"
               name="password"
@@ -103,7 +103,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               minLength={isRegister ? 8 : undefined}
               required
             />
-            {isRegister && <p className="field-hint">At least 8 characters.</p>}
+            {isRegister && <p className="field-hint">{t("auth.passwordHint")}</p>}
             {fieldErrors.password && <p className="field-error">{fieldErrors.password}</p>}
           </div>
 
@@ -114,18 +114,22 @@ export function AuthPage({ mode }: AuthPageProps) {
           )}
 
           <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-            {submitting ? "One moment…" : isRegister ? "Create account" : "Sign in"}
+            {submitting
+              ? t("auth.oneMoment")
+              : isRegister
+                ? t("auth.createAccount")
+                : t("auth.signIn")}
           </button>
         </form>
 
         <p className="auth-switch">
           {isRegister ? (
             <>
-              Already have an account? <Link to="/login">Sign in</Link>
+              {t("auth.haveAccount")} <Link to="/login">{t("auth.signIn")}</Link>
             </>
           ) : (
             <>
-              New here? <Link to="/register">Create an account</Link>
+              {t("auth.newHere")} <Link to="/register">{t("auth.createAccountLink")}</Link>
             </>
           )}
         </p>

@@ -1,4 +1,5 @@
 import type { CardTemplate } from "./cardTemplates";
+import type { Language } from "./i18n/languages";
 
 export interface User {
   id: number;
@@ -24,6 +25,7 @@ export interface CreatedCard {
   createdAt: string;
   emailStatus: EmailDelivery;
   template: CardTemplate;
+  language: Language;
 }
 
 export interface CardSummary {
@@ -35,6 +37,7 @@ export interface CardSummary {
   openedAt?: string;
   openCount: number;
   template: CardTemplate;
+  language: Language;
 }
 
 export interface SharedCard {
@@ -45,6 +48,7 @@ export interface SharedCard {
   openedAt?: string;
   openCount: number;
   template: CardTemplate;
+  language: Language;
 }
 
 export interface ApiErrorBody {

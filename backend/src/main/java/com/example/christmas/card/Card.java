@@ -29,6 +29,10 @@ public class Card {
     @Column(nullable = false, length = 20)
     private CardTemplate template = CardTemplate.CLASSIC;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 5)
+    private CardLanguage language = CardLanguage.EN;
+
     @Column(nullable = false, unique = true, length = 64)
     private String shareToken;
 
@@ -47,12 +51,13 @@ public class Card {
     }
 
     public Card(User sender, String recipientName, String recipientEmail, String message,
-                CardTemplate template, String shareToken, String accessCodeHash) {
+                CardTemplate template, CardLanguage language, String shareToken, String accessCodeHash) {
         this.sender = sender;
         this.recipientName = recipientName;
         this.recipientEmail = recipientEmail;
         this.message = message;
         this.template = template == null ? CardTemplate.CLASSIC : template;
+        this.language = language == null ? CardLanguage.EN : language;
         this.shareToken = shareToken;
         this.accessCodeHash = accessCodeHash;
     }
@@ -83,6 +88,10 @@ public class Card {
 
     public CardTemplate getTemplate() {
         return template;
+    }
+
+    public CardLanguage getLanguage() {
+        return language;
     }
 
     public String getShareToken() {

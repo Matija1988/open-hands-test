@@ -1,4 +1,5 @@
 import type { CardTemplate } from "../cardTemplates";
+import type { Language } from "../i18n/languages";
 import type {
   ApiErrorBody,
   AuthResponse,
@@ -71,7 +72,13 @@ export const api = {
 
   createCard: (
     token: string,
-    card: { recipientName: string; recipientEmail: string; message: string; template: CardTemplate },
+    card: {
+      recipientName: string;
+      recipientEmail: string;
+      message: string;
+      template: CardTemplate;
+      language: Language;
+    },
   ) =>
     request<CreatedCard>("/api/cards", { method: "POST", body: card, token }),
 

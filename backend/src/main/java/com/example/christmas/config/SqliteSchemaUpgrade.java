@@ -1,5 +1,6 @@
 package com.example.christmas.config;
 
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -22,12 +23,19 @@ public class SqliteSchemaUpgrade implements ApplicationRunner {
         this.jdbc = jdbc;
     }
 
+    /** Columns added after the first release, with the definition used on an existing table. */
+    private static final Map<String, String> ADDED_COLUMNS = Map.of(
+            "template", "alter table card add column template varchar(20) not null default 'CLASSIC'",
+            "language", "alter table card add column language varchar(5) not null default 'EN'");
+
     @Override
     public void run(ApplicationArguments args) {
-        if (!hasColumn("card", "template")) {
-            jdbc.execute("alter table card add column template varchar(20) not null default 'CLASSIC'");
-            log.info("Added card.template to the existing database");
-        }
+        ADDED_COLUMNS.forEach((column, ddl) -> {
+            if (!hasColumn("card", column)) {
+                jdbc.execute(ddl);
+                log.info("Added card.{} to the existing database", column);
+            }
+        });
     }
 
     private boolean hasColumn(String table, String column) {

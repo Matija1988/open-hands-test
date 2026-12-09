@@ -1,31 +1,22 @@
+import type { MessageKey } from "./i18n/messages";
+
+/** Presentation of each design: the palette class, the glyph, and where its labels live. */
 export const CARD_TEMPLATES = [
-  {
-    id: "CLASSIC",
-    name: "Classic",
-    blurb: "Cream paper, burgundy ink",
-    glyph: "❅",
-  },
-  {
-    id: "MIDNIGHT",
-    name: "Midnight",
-    blurb: "Night sky, gold stars",
-    glyph: "✦",
-  },
-  {
-    id: "FROST",
-    name: "Frost",
-    blurb: "Ice blue and silver",
-    glyph: "❄",
-  },
-  {
-    id: "CANDY_CANE",
-    name: "Candy cane",
-    blurb: "Evergreen, peppermint stripes",
-    glyph: "❆",
-  },
+  { id: "CLASSIC", glyph: "❅" },
+  { id: "MIDNIGHT", glyph: "✦" },
+  { id: "FROST", glyph: "❄" },
+  { id: "CANDY_CANE", glyph: "❆" },
 ] as const;
 
 export type CardTemplate = (typeof CARD_TEMPLATES)[number]["id"];
+
+/** Template names and blurbs are translated, so they are addressed by key rather than stored here. */
+export const TEMPLATE_KEYS: Record<CardTemplate, { name: MessageKey; blurb: MessageKey }> = {
+  CLASSIC: { name: "template.CLASSIC.name", blurb: "template.CLASSIC.blurb" },
+  MIDNIGHT: { name: "template.MIDNIGHT.name", blurb: "template.MIDNIGHT.blurb" },
+  FROST: { name: "template.FROST.name", blurb: "template.FROST.blurb" },
+  CANDY_CANE: { name: "template.CANDY_CANE.name", blurb: "template.CANDY_CANE.blurb" },
+};
 
 const FALLBACK: CardTemplate = "CLASSIC";
 
@@ -33,10 +24,6 @@ const FALLBACK: CardTemplate = "CLASSIC";
 export function templateClass(template?: CardTemplate): string {
   const known = CARD_TEMPLATES.some((option) => option.id === template);
   return `template-${(known ? template : FALLBACK)!.toLowerCase().replace("_", "-")}`;
-}
-
-export function templateName(template?: CardTemplate): string {
-  return CARD_TEMPLATES.find((option) => option.id === template)?.name ?? "Classic";
 }
 
 export function templateGlyph(template?: CardTemplate): string {

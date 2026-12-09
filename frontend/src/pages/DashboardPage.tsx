@@ -1,41 +1,36 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
-import { CARD_TEMPLATES, templateClass, templateName } from "../cardTemplates";
+import { CARD_TEMPLATES, TEMPLATE_KEYS, templateClass } from "../cardTemplates";
 import type { CardTemplate } from "../cardTemplates";
 import { useAuth } from "../auth/AuthContext";
+import { useI18n } from "../i18n/I18nContext";
+import { LANGUAGES } from "../i18n/languages";
+import type { Language } from "../i18n/languages";
 import type { CardSummary, CreatedCard } from "../types";
 import { copyText, formatDate } from "../utils";
 
 const MESSAGE_LIMIT = 2000;
 
 function DeliveryNote({ card }: { card: CreatedCard }) {
+  const { t } = useI18n();
+
   if (card.emailStatus === "SENT") {
-    return (
-      <p className="delivery-note is-sent">
-        Emailed to {card.recipientEmail}. We only show the code once, so copy it below in case the
-        message lands in spam.
-      </p>
-    );
+    return <p className="delivery-note is-sent">{t("dash.deliverySent", { email: card.recipientEmail })}</p>;
   }
   if (card.emailStatus === "FAILED") {
     return (
       <p className="delivery-note is-failed">
-        We could not email {card.recipientEmail}. Send them the link and code below yourself — the
-        code is only shown once.
+        {t("dash.deliveryFailed", { email: card.recipientEmail })}
       </p>
     );
   }
-  return (
-    <p className="delivery-note">
-      Email delivery is not configured, so nothing was sent. Pass on the link and code below — the
-      code is only shown once.
-    </p>
-  );
+  return <p className="delivery-note">{t("dash.deliveryDisabled")}</p>;
 }
 
 export function DashboardPage() {
   const { token, user } = useAuth();
+  const { language, locale, t } = useI18n();
 
   const [cards, setCards] = useState<CardSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,6 +40,7 @@ export function DashboardPage() {
   const [recipientEmail, setRecipientEmail] = useState("");
   const [message, setMessage] = useState("");
   const [template, setTemplate] = useState<CardTemplate>("CLASSIC");
+  const [cardLanguage, setCardLanguage] = useState<Language>(language);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sealing, setSealing] = useState(false);
@@ -68,7 +64,7 @@ export function DashboardPage() {
       })
       .catch((error: unknown) => {
         if (active) {
-          setLoadError(error instanceof ApiError ? error.message : "Could not load your cards.");
+          setLoadError(error instanceof ApiError ? error.message : t("dash.loadError"));
         }
       })
       .finally(() => {
@@ -77,7 +73,7 @@ export function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, t]);
 
   const handleCopy = async (key: string, value: string) => {
     if (await copyText(value)) {
@@ -94,7 +90,13 @@ export function DashboardPage() {
     setFieldErrors({});
     setFormError(null);
     try {
-      const created = await api.createCard(token, { recipientName, recipientEmail, message, template });
+      const created = await api.createCard(token, {
+        recipientName,
+        recipientEmail,
+        message,
+        template,
+        language: cardLanguage,
+      });
       setFreshCard(created);
       setCards((current) => [
         {
@@ -105,6 +107,7 @@ export function DashboardPage() {
           createdAt: created.createdAt,
           openCount: 0,
           template: created.template,
+          language: created.language,
         },
         ...current,
       ]);
@@ -116,7 +119,7 @@ export function DashboardPage() {
         setFieldErrors(error.fieldErrors);
         setFormError(error.message);
       } else {
-        setFormError("Could not seal your card. Please try again.");
+        setFormError(t("dash.loadError"));
       }
     } finally {
       setSealing(false);
@@ -131,7 +134,7 @@ export function DashboardPage() {
       const { accessCode } = await api.rotateCode(token, cardId);
       setNewCode({ cardId, code: accessCode });
     } catch (error) {
-      setFormError(error instanceof ApiError ? error.message : "Could not create a new code.");
+      setFormError(error instanceof ApiError ? error.message : t("dash.newCodeError"));
     } finally {
       setRotating(null);
     }
@@ -140,9 +143,9 @@ export function DashboardPage() {
   return (
     <div className="page dashboard">
       <header className="page-head">
-        <p className="eyebrow">Your workshop</p>
-        <h1>Season&apos;s greetings, {user?.displayName ?? "friend"}.</h1>
-        <p className="lede">Write a card, seal it with a code, and hand-deliver the link.</p>
+        <p className="eyebrow">{t("dash.eyebrow")}</p>
+        <h1>{t("dash.title", { name: user?.displayName ?? t("dash.friend") })}</h1>
+        <p className="lede">{t("dash.lede")}</p>
       </header>
 
       {freshCard && (
@@ -152,8 +155,8 @@ export function DashboardPage() {
               ❄
             </span>
             <div>
-              <p className="eyebrow">Card sealed</p>
-              <h2>Ready for {freshCard.recipientName}</h2>
+              <p className="eyebrow">{t("dash.cardSealed")}</p>
+              <h2>{t("dash.readyFor", { name: freshCard.recipientName })}</h2>
             </div>
           </div>
           <DeliveryNote card={freshCard} />
@@ -165,13 +168,13 @@ export function DashboardPage() {
               className="btn btn-ghost btn-sm"
               onClick={() => handleCopy("fresh-link", freshCard.shareUrl)}
             >
-              {copied === "fresh-link" ? "Copied ✓" : "Copy link"}
+              {copied === "fresh-link" ? t("dash.copied") : t("dash.copyLink")}
             </button>
           </div>
 
           <div className="code-card">
             <div>
-              <span className="code-label">Access code</span>
+              <span className="code-label">{t("dash.accessCode")}</span>
               <strong className="access-code">{freshCard.accessCode}</strong>
             </div>
             <button
@@ -179,7 +182,7 @@ export function DashboardPage() {
               className="btn btn-ghost btn-sm"
               onClick={() => handleCopy("fresh-code", freshCard.accessCode)}
             >
-              {copied === "fresh-code" ? "Copied ✓" : "Copy code"}
+              {copied === "fresh-code" ? t("dash.copied") : t("dash.copyCode")}
             </button>
           </div>
         </section>
@@ -187,10 +190,10 @@ export function DashboardPage() {
 
       <div className="dashboard-grid">
         <section className="compose-panel panel">
-          <h2>Write a new card</h2>
+          <h2>{t("dash.composeTitle")}</h2>
           <form onSubmit={handleCreate} noValidate>
             <div className="field">
-              <label htmlFor="recipientName">Recipient&apos;s name</label>
+              <label htmlFor="recipientName">{t("dash.recipientName")}</label>
               <input
                 id="recipientName"
                 value={recipientName}
@@ -205,7 +208,7 @@ export function DashboardPage() {
             </div>
 
             <div className="field">
-              <label htmlFor="recipientEmail">Recipient&apos;s email</label>
+              <label htmlFor="recipientEmail">{t("dash.recipientEmail")}</label>
               <input
                 id="recipientEmail"
                 type="email"
@@ -220,7 +223,7 @@ export function DashboardPage() {
             </div>
 
             <fieldset className="field template-field">
-              <legend>Card design</legend>
+              <legend>{t("dash.design")}</legend>
               <div className="template-grid">
                 {CARD_TEMPLATES.map((option) => (
                   <label
@@ -234,19 +237,39 @@ export function DashboardPage() {
                       checked={template === option.id}
                       onChange={() => setTemplate(option.id)}
                     />
-                    <span className={`template-swatch ${templateClass(option.id)}`} aria-hidden="true">
+                    <span
+                      className={`template-swatch ${templateClass(option.id)}`}
+                      aria-hidden="true"
+                    >
                       {option.glyph}
                     </span>
-                    <span className="template-name">{option.name}</span>
-                    <span className="template-blurb">{option.blurb}</span>
+                    <span className="template-name">{t(TEMPLATE_KEYS[option.id].name)}</span>
+                    <span className="template-blurb">{t(TEMPLATE_KEYS[option.id].blurb)}</span>
                   </label>
                 ))}
               </div>
             </fieldset>
 
             <div className="field">
+              <label htmlFor="cardLanguage">{t("dash.cardLanguage")}</label>
+              <select
+                id="cardLanguage"
+                className="language-select"
+                value={cardLanguage}
+                onChange={(event) => setCardLanguage(event.target.value as Language)}
+              >
+                {LANGUAGES.map((option) => (
+                  <option key={option.code} value={option.code}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <p className="field-hint">{t("dash.cardLanguageHint")}</p>
+            </div>
+
+            <div className="field">
               <div className="label-row">
-                <label htmlFor="message">Your message</label>
+                <label htmlFor="message">{t("dash.message")}</label>
                 <span className="field-hint">
                   {message.length}/{MESSAGE_LIMIT}
                 </span>
@@ -258,7 +281,7 @@ export function DashboardPage() {
                 onChange={(event) => setMessage(event.target.value)}
                 aria-invalid={Boolean(fieldErrors.message)}
                 maxLength={MESSAGE_LIMIT}
-                placeholder="Wishing you a quiet morning, a warm fire, and far too much pudding…"
+                placeholder={t("dash.messagePlaceholder")}
                 required
               />
               {fieldErrors.message && <p className="field-error">{fieldErrors.message}</p>}
@@ -271,20 +294,20 @@ export function DashboardPage() {
             )}
 
             <button type="submit" className="btn btn-primary btn-block" disabled={sealing}>
-              {sealing ? "Sealing…" : "Seal and send"}
+              {sealing ? t("dash.sealing") : t("dash.sealAndSend")}
             </button>
           </form>
         </section>
 
         <section className="sent-panel panel">
           <div className="panel-head">
-            <h2>Sent cards</h2>
+            <h2>{t("dash.sentTitle")}</h2>
             <span className="count">{cards.length}</span>
           </div>
 
           {loading ? (
             <p className="muted" role="status">
-              Gathering your cards…
+              {t("dash.loading")}
             </p>
           ) : loadError ? (
             <p className="form-error" role="alert">
@@ -293,26 +316,30 @@ export function DashboardPage() {
           ) : cards.length === 0 ? (
             <div className="empty-state">
               <span aria-hidden="true">❄</span>
-              <p>No cards sent yet. Your first one is a form away.</p>
+              <p>{t("dash.empty")}</p>
             </div>
           ) : (
             <ul className="card-list">
               {cards.map((card) => (
                 <li className="card-row" key={card.id}>
                   <div className="card-row-main">
-                    <p className="card-row-name">To {card.recipientName}</p>
+                    <p className="card-row-name">{t("dash.to", { name: card.recipientName })}</p>
                     <p className="card-row-meta">
-                      {card.recipientEmail} · {templateName(card.template)} · sealed{" "}
-                      {formatDate(card.createdAt)}
+                      {card.recipientEmail} · {t(TEMPLATE_KEYS[card.template].name)} ·{" "}
+                      {t("dash.sealedAt", { date: formatDate(card.createdAt, locale) })}
                     </p>
                     <div className="card-row-status">
                       {card.openedAt ? (
-                        <span className="pill pill-open">Opened {formatDate(card.openedAt)}</span>
+                        <span className="pill pill-open">
+                          {t("dash.opened", { date: formatDate(card.openedAt, locale) })}
+                        </span>
                       ) : (
-                        <span className="pill pill-sealed">Sealed</span>
+                        <span className="pill pill-sealed">{t("dash.sealedBadge")}</span>
                       )}
                       <span className="muted">
-                        {card.openCount} {card.openCount === 1 ? "view" : "views"}
+                        {card.openCount === 1
+                          ? t("dash.viewsOne", { count: card.openCount })
+                          : t("dash.viewsMany", { count: card.openCount })}
                       </span>
                     </div>
                   </div>
@@ -323,7 +350,7 @@ export function DashboardPage() {
                       className="btn btn-ghost btn-sm"
                       onClick={() => handleCopy(`link-${card.id}`, card.shareUrl)}
                     >
-                      {copied === `link-${card.id}` ? "Copied ✓" : "Copy link"}
+                      {copied === `link-${card.id}` ? t("dash.copied") : t("dash.copyLink")}
                     </button>
                     <button
                       type="button"
@@ -331,14 +358,14 @@ export function DashboardPage() {
                       onClick={() => handleRotate(card.id)}
                       disabled={rotating === card.id}
                     >
-                      {rotating === card.id ? "Rotating…" : "New code"}
+                      {rotating === card.id ? t("dash.rotating") : t("dash.newCode")}
                     </button>
                   </div>
 
                   {newCode?.cardId === card.id && (
                     <div className="code-card code-card-inline" aria-live="polite">
                       <div>
-                        <span className="code-label">New access code</span>
+                        <span className="code-label">{t("dash.newCodeLabel")}</span>
                         <strong className="access-code">{newCode.code}</strong>
                       </div>
                       <button
@@ -346,7 +373,7 @@ export function DashboardPage() {
                         className="btn btn-ghost btn-sm"
                         onClick={() => handleCopy(`code-${card.id}`, newCode.code)}
                       >
-                        {copied === `code-${card.id}` ? "Copied ✓" : "Copy code"}
+                        {copied === `code-${card.id}` ? t("dash.copied") : t("dash.copyCode")}
                       </button>
                     </div>
                   )}

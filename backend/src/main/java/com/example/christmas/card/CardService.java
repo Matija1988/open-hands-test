@@ -66,17 +66,19 @@ public class CardService {
                 Emails.normalize(request.recipientEmail()),
                 request.message().trim(),
                 request.template(),
+                request.language(),
                 generateShareToken(),
                 passwordEncoder.encode(normalizeCode(accessCode))));
 
         // Deliberately outside a transaction: the card is already committed, so a slow provider
         // cannot hold a database connection or roll back a card the sender has written.
         EmailDelivery delivery = mailSender.send(new CardEmail(card.getId(), card.getRecipientName(),
-                card.getRecipientEmail(), sender.getDisplayName(), shareUrl(card), formatCode(accessCode)));
+                card.getRecipientEmail(), sender.getDisplayName(), shareUrl(card), formatCode(accessCode),
+                card.getLanguage()));
 
         return new CreatedCardResponse(card.getId(), card.getRecipientName(), card.getRecipientEmail(),
                 card.getMessage(), shareUrl(card), formatCode(accessCode), card.getCreatedAt(), delivery,
-                card.getTemplate());
+                card.getTemplate(), card.getLanguage());
     }
 
     @Transactional(readOnly = true)
@@ -84,7 +86,7 @@ public class CardService {
         return cards.findBySenderIdOrderByCreatedAtDesc(sender.getId()).stream()
                 .map(card -> new CardSummary(card.getId(), card.getRecipientName(), card.getRecipientEmail(),
                         shareUrl(card), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount(),
-                        card.getTemplate()))
+                        card.getTemplate(), card.getLanguage()))
                 .toList();
     }
 
@@ -92,7 +94,8 @@ public class CardService {
     public CardDetail getOwned(User sender, Long id) {
         Card card = findOwned(sender, id);
         return new CardDetail(card.getId(), card.getRecipientName(), card.getRecipientEmail(), card.getMessage(),
-                shareUrl(card), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount(), card.getTemplate());
+                shareUrl(card), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount(), card.getTemplate(),
+                card.getLanguage());
     }
 
     @Transactional
@@ -124,7 +127,7 @@ public class CardService {
                 .orElseThrow(() -> ApiException.notFound("This card could not be found"));
         return new SharedCardResponse(opened.getRecipientName(), opened.getSender().getDisplayName(),
                 opened.getMessage(), opened.getCreatedAt(), opened.getOpenedAt(), opened.getOpenCount(),
-                opened.getTemplate());
+                opened.getTemplate(), opened.getLanguage());
     }
 
     private Card findOwned(User sender, Long id) {

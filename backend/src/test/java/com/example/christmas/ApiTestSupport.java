@@ -45,12 +45,20 @@ abstract class ApiTestSupport {
 
     protected JsonNode createCard(Session sender, String recipientName, String message, String template)
             throws Exception {
+        return createCard(sender, recipientName, message, template, null);
+    }
+
+    protected JsonNode createCard(Session sender, String recipientName, String message, String template,
+                                  String language) throws Exception {
         Map<String, Object> body = new HashMap<>();
         body.put("recipientName", recipientName);
         body.put("recipientEmail", "receiver-" + UUID.randomUUID() + "@example.test");
         body.put("message", message);
         if (template != null) {
             body.put("template", template);
+        }
+        if (language != null) {
+            body.put("language", language);
         }
         var response = mvc.perform(postJson("/api/cards", sender.token(), body)).andReturn().getResponse();
         return read(response.getContentAsString());
