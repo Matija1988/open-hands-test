@@ -10,7 +10,6 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.Date;
 import javax.crypto.SecretKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +21,8 @@ public class JwtService {
 
     private static final Logger log = LoggerFactory.getLogger(JwtService.class);
     private static final int MIN_KEY_BYTES = 32;
+    /** One instance is enough and keeps the seeded state; constructing per call is wasteful. */
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final SecretKey key;
     private final Duration ttl;
@@ -35,7 +36,7 @@ public class JwtService {
     private static SecretKey buildKey(String secret) {
         if (secret == null || secret.isBlank()) {
             byte[] random = new byte[MIN_KEY_BYTES];
-            new SecureRandom().nextBytes(random);
+            RANDOM.nextBytes(random);
             log.warn("app.jwt.secret is not set - using a random key. Issued tokens will be "
                     + "invalidated on restart. Set JWT_SECRET in production.");
             return Keys.hmacShaKeyFor(random);
@@ -62,8 +63,10 @@ public class JwtService {
                 .subject(user.getId().toString())
                 .claim("email", user.getEmail())
                 .claim("name", user.getDisplayName())
-                .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(ttl)))
+                // Registered claims carry epoch seconds per RFC 7519, which keeps java.time as the
+                // only date API here; the library reads them back as instants.
+                .claim(Claims.ISSUED_AT, now.getEpochSecond())
+                .claim(Claims.EXPIRATION, now.plus(ttl).getEpochSecond())
                 .signWith(key)
                 .compact();
     }
