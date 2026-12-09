@@ -1456,7 +1456,11 @@ a {
 }
 
 @media (max-width: 600px) {
+  /* Brand on the first line, controls on the second: four items plus a brand
+     do not fit on one 390px row, and squeezing them clips the language menu. */
   .site-header {
+    flex-wrap: wrap;
+    row-gap: 0.55rem;
     padding: 0.8rem 1rem;
   }
 
@@ -1465,7 +1469,19 @@ a {
   }
 
   .site-nav {
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 100%;
+    gap: 0.5rem 0.8rem;
+  }
+
+  .nav-link,
+  .site-nav .btn {
+    white-space: nowrap;
+  }
+
+  .language-switcher {
+    flex-shrink: 0;
   }
 
   .nav-user {
@@ -1722,13 +1738,16 @@ a {
     align-items: stretch;
   }
 
+  /* Arrows side by side, the present button on its own full-width row. */
   .sleigh-pad {
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
   }
 
   .sleigh-drop {
-    flex: 1;
-    min-width: 0;
+    grid-column: 1 / -1;
+    white-space: nowrap;
   }
 
   .sleigh-meta {
@@ -1737,6 +1756,33 @@ a {
 
   .game-rules ol {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Below ~420px every pixel counts: tighten the header so the brand row and the
+   controls row stay compact instead of stacking three deep. */
+@media (max-width: 420px) {
+  .site-header {
+    padding: 0.65rem 0.85rem;
+    row-gap: 0.4rem;
+  }
+
+  .site-nav {
+    gap: 0.4rem 0.6rem;
+  }
+
+  .nav-link {
+    font-size: 0.88rem;
+  }
+
+  .site-nav .btn-sm {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  .language-select {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.5rem;
   }
 }
 
