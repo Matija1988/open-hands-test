@@ -13,11 +13,19 @@ spring:
       # SQLite permits one writer and answers a competing write with SQLITE_BUSY rather than
       # waiting, so a single connection serializes statements instead of failing under load.
       maximum-pool-size: 1
-      # SQLite leaves foreign keys off by default, which would drop the card -> sender link.
+      # SQLite leaves foreign keys off by default. schema.sql declares the constraints; this makes
+      # every pooled connection enforce them.
       connection-init-sql: PRAGMA foreign_keys = ON
+  sql:
+    init:
+      # schema.sql owns the DDL so the card -> sender foreign key exists; Spring only runs the
+      # script automatically for embedded databases, and SQLite is not one of those.
+      mode: always
   jpa:
     hibernate:
-      ddl-auto: update
+      # none, not validate: the dialect creates identity columns as "integer primary key" (a SQLite
+      # rowid alias) but validates them against bigint, so validate rejects its own DDL.
+      ddl-auto: none
     open-in-view: false
     properties:
       hibernate:

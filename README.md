@@ -59,8 +59,16 @@ cd backend                 # the folder containing pom.xml - not backend/src
 ```
 
 Data lives in a SQLite file, `christmas.db` in the working directory, and survives restarts.
-Delete the file to start over; copy it to back the data up. The schema is created from the JPA
-entities on first start. Health check: `curl http://localhost:8080/api/health`.
+Delete the file to start over. Health check: `curl http://localhost:8080/api/health`.
+
+The schema is `backend/src/main/resources/schema.sql`, applied on startup. It is hand-written because
+Hibernate's SQLite dialect emits no foreign keys, and SQLite cannot add one to an existing table, so
+the `card -> app_user` reference exists only if the DDL declares it.
+
+To back the file up, stop the app first, or let SQLite copy it:
+`sqlite3 christmas.db ".backup christmas-backup.db"`. Copying `christmas.db` while the app is writing
+can capture a torn page set, and the rollback journal that would make the copy consistent is not part
+of it.
 
 SQLite allows one writer at a time, so the connection pool is capped at one connection: statements
 queue instead of failing with `SQLITE_BUSY`. That is ample for a single instance, and the limit is
@@ -260,5 +268,8 @@ and messages). React renders card text as text, so messages cannot inject markup
   sure the proxy overwrites any incoming `X-Forwarded-For` rather than appending to it.
 - SQLite serializes writers and the pool holds a single connection, so throughput is bounded by
   database work. Fine for one instance; use Postgres when you need replicas or write concurrency.
+- The schema is hand-written in `schema.sql`; Hibernate neither creates nor validates it. Its SQLite
+  dialect declares identity columns as `integer` but validates them as `bigint`, so `ddl-auto:
+  validate` rejects the dialect's own DDL. Adding a field means editing the entity and the script.
 - Share links and codes are delivered by the sender out-of-band. Email delivery would be the natural
   next step, and should use a separate short-lived link rather than the raw code.
