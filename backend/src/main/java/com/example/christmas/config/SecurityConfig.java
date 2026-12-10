@@ -38,7 +38,17 @@ public class SecurityConfig {
                 .toArray(String[]::new);
     }
 
+    /**
+     * CSRF protection is disabled because this API has no ambient credential to protect.
+     *
+     * <p>Authentication is a bearer token in the {@code Authorization} header, held in memory by the
+     * SPA; sessions are stateless and no cookie is ever issued (pinned by {@code StatelessAuthTest}).
+     * A cross-site request from another origin cannot set that header, and CORS does not allow
+     * credentials, so a forged form post arrives anonymous and is rejected with 401. Re-enable CSRF
+     * if cookie- or session-based authentication is ever added.
+     */
     @Bean
+    @SuppressWarnings("java:S4502") // Safe: header-only bearer tokens, no cookies, no sessions.
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)

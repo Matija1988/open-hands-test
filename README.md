@@ -302,6 +302,12 @@ sent as `Authorization: Bearer …`. The API is stateless: no sessions, no cooki
 scoped to the authenticated sender, and other senders' cards return `404` rather than `403` so card
 ids cannot be probed.
 
+CSRF protection is therefore switched off. The attack it defends against needs the browser to attach
+a credential by itself — a cookie, cached Basic credentials or a client certificate. Here the only
+credential is an `Authorization` header that a cross-origin page cannot set, CORS does not allow
+credentials, and a forged form post arrives anonymous and gets `401`. `StatelessAuthTest` fails if a
+cookie or a server-side session ever appears; turn CSRF back on at the same time.
+
 **Recipient authorization.** Recipients have no account. A card is addressed by a 192-bit random
 share token, and opening it also requires an 8-character access code (40 bits, drawn from an alphabet
 without `0/O/1/I`). Only the code's BCrypt hash is stored, and the plaintext is returned exactly once

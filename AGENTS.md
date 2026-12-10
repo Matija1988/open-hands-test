@@ -56,4 +56,8 @@ The backend listens on `:8080`, the front end on `:5173` and proxies `/api` to t
 - H2 is in-memory: data resets on backend restart.
 - The access code is displayed only once; senders rotate it via `POST /api/cards/{id}/code`.
 - The attempt limiter is in-memory and per instance.
+- CSRF is disabled on purpose (`@SuppressWarnings("java:S4502")` in `SecurityConfig`): credentials
+  live in the `Authorization` header and nothing is stored in a cookie or a session. If you add
+  cookie- or session-based auth, re-enable CSRF and update `StatelessAuthTest`, which pins the
+  premise by asserting that login issues no `Set-Cookie` and authenticated calls create no session.
 - When running behind another origin, set `CORS_ALLOWED_ORIGINS` and `SHARE_BASE_URL`.
