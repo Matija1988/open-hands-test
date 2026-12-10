@@ -742,6 +742,113 @@ a {
   font-size: 1.32rem;
 }
 
+/* ---------- Live preview ---------- */
+.dashboard-side {
+  display: grid;
+  gap: 1.4rem;
+  align-content: start;
+}
+
+.preview-panel {
+  border-color: rgba(242, 207, 126, 0.22);
+}
+
+.preview-badge {
+  flex: none;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--snow-dim);
+}
+
+.preview-note {
+  margin: 1rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* The preview is the real card at column width, so its clamps and padding come down a size. */
+.card-preview .greeting-card {
+  padding: 1.7rem 1.5rem;
+  border-radius: 16px;
+  animation: none;
+}
+
+.card-preview .greeting-card::before {
+  inset: 10px;
+  border-radius: 10px;
+}
+
+.card-preview .greeting-card::after {
+  inset: 15px;
+  border-radius: 6px;
+}
+
+.card-preview .greeting-inner {
+  padding: 0.2rem 0.35rem;
+}
+
+.card-preview .greeting-to {
+  margin-bottom: 0.45rem;
+  font-size: 0.95rem;
+}
+
+.card-preview .greeting-title {
+  margin-bottom: 0.7rem;
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+}
+
+.card-preview .greeting-rule {
+  gap: 0.7rem;
+  margin-bottom: 1.1rem;
+}
+
+.card-preview .greeting-message {
+  margin-bottom: 1.3rem;
+  font-size: clamp(0.92rem, 1.4vw, 1.02rem);
+  line-height: 1.65;
+}
+
+.card-preview .greeting-from {
+  font-size: 1.02rem;
+}
+
+.card-preview .greeting-date {
+  font-size: 0.6rem;
+}
+
+.card-preview .corner {
+  font-size: 0.8rem;
+}
+
+.card-preview .corner-tl,
+.card-preview .corner-tr {
+  top: 16px;
+}
+
+.card-preview .corner-tl,
+.card-preview .corner-bl {
+  left: 18px;
+}
+
+.card-preview .corner-tr,
+.card-preview .corner-br {
+  right: 18px;
+}
+
+.card-preview .corner-bl,
+.card-preview .corner-br {
+  bottom: 16px;
+}
+
+/* Nothing typed yet: the card keeps its shape but says so quietly. */
+.card-preview .greeting-to.is-placeholder,
+.card-preview .greeting-message.is-placeholder {
+  color: var(--card-muted);
+  font-style: italic;
+}
+
 .sealed-callout {
   margin-bottom: 1.6rem;
   border-color: rgba(242, 207, 126, 0.4);
@@ -829,6 +936,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 1rem;
 }
 
@@ -1509,6 +1617,11 @@ a {
 
   .ornament-2,
   .ornament-4 {
+    display: none;
+  }
+
+  /* The badge crowds the heading into two lines on a phone; the preview explains itself. */
+  .preview-badge {
     display: none;
   }
 }

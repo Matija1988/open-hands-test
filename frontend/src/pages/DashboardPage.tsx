@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
 import { CARD_TEMPLATES, TEMPLATE_KEYS, templateClass } from "../cardTemplates";
 import type { CardTemplate } from "../cardTemplates";
 import { useAuth } from "../auth/AuthContext";
+import { CardFace } from "../components/CardFace";
 import { useI18n } from "../i18n/I18nContext";
 import { LANGUAGES } from "../i18n/languages";
 import type { Language } from "../i18n/languages";
+import { translate } from "../i18n/messages";
 import type { CardSummary, CreatedCard } from "../types";
 import { copyText, formatDate } from "../utils";
 
@@ -50,6 +52,11 @@ export function DashboardPage() {
   const [newCode, setNewCode] = useState<{ cardId: number; code: string } | null>(null);
   const [rotating, setRotating] = useState<number | null>(null);
   const copyTimer = useRef<number | undefined>(undefined);
+
+  // The preview is "sealed today"; keeping the stamp stable stops the date re-rendering on every key.
+  const previewedAt = useMemo(() => new Date().toISOString(), []);
+  const nameMissing = recipientName.trim().length === 0;
+  const messageMissing = message.trim().length === 0;
 
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
@@ -299,89 +306,118 @@ export function DashboardPage() {
           </form>
         </section>
 
-        <section className="sent-panel panel">
-          <div className="panel-head">
-            <h2>{t("dash.sentTitle")}</h2>
-            <span className="count">{cards.length}</span>
-          </div>
-
-          {loading ? (
-            <p className="muted" role="status">
-              {t("dash.loading")}
-            </p>
-          ) : loadError ? (
-            <p className="form-error" role="alert">
-              {loadError}
-            </p>
-          ) : cards.length === 0 ? (
-            <div className="empty-state">
-              <span aria-hidden="true">❄</span>
-              <p>{t("dash.empty")}</p>
+        <div className="dashboard-side">
+          <aside className="preview-panel panel">
+            <div className="panel-head">
+              <h2>{t("dash.previewTitle")}</h2>
+              <span className="preview-badge">{t("dash.previewBadge")}</span>
             </div>
-          ) : (
-            <ul className="card-list">
-              {cards.map((card) => (
-                <li className="card-row" key={card.id}>
-                  <div className="card-row-main">
-                    <p className="card-row-name">{t("dash.to", { name: card.recipientName })}</p>
-                    <p className="card-row-meta">
-                      {card.recipientEmail} · {t(TEMPLATE_KEYS[card.template].name)} ·{" "}
-                      {t("dash.sealedAt", { date: formatDate(card.createdAt, locale) })}
-                    </p>
-                    <div className="card-row-status">
-                      {card.openedAt ? (
-                        <span className="pill pill-open">
-                          {t("dash.opened", { date: formatDate(card.openedAt, locale) })}
+
+            <div className="card-preview">
+              <CardFace
+                template={template}
+                language={cardLanguage}
+                recipientName={
+                  nameMissing ? translate(cardLanguage, "dash.previewRecipient") : recipientName
+                }
+                message={
+                  messageMissing ? translate(cardLanguage, "dash.previewMessage") : message
+                }
+                senderName={user?.displayName ?? t("dash.friend")}
+                createdAt={previewedAt}
+                headingLevel={2}
+                placeholderName={nameMissing}
+                placeholderMessage={messageMissing}
+              />
+            </div>
+
+            <p className="preview-note muted">{t("dash.previewNote")}</p>
+          </aside>
+
+          <section className="sent-panel panel">
+            <div className="panel-head">
+              <h2>{t("dash.sentTitle")}</h2>
+              <span className="count">{cards.length}</span>
+            </div>
+
+            {loading ? (
+              <p className="muted" role="status">
+                {t("dash.loading")}
+              </p>
+            ) : loadError ? (
+              <p className="form-error" role="alert">
+                {loadError}
+              </p>
+            ) : cards.length === 0 ? (
+              <div className="empty-state">
+                <span aria-hidden="true">❄</span>
+                <p>{t("dash.empty")}</p>
+              </div>
+            ) : (
+              <ul className="card-list">
+                {cards.map((card) => (
+                  <li className="card-row" key={card.id}>
+                    <div className="card-row-main">
+                      <p className="card-row-name">{t("dash.to", { name: card.recipientName })}</p>
+                      <p className="card-row-meta">
+                        {card.recipientEmail} · {t(TEMPLATE_KEYS[card.template].name)} ·{" "}
+                        {t("dash.sealedAt", { date: formatDate(card.createdAt, locale) })}
+                      </p>
+                      <div className="card-row-status">
+                        {card.openedAt ? (
+                          <span className="pill pill-open">
+                            {t("dash.opened", { date: formatDate(card.openedAt, locale) })}
+                          </span>
+                        ) : (
+                          <span className="pill pill-sealed">{t("dash.sealedBadge")}</span>
+                        )}
+                        <span className="muted">
+                          {card.openCount === 1
+                            ? t("dash.viewsOne", { count: card.openCount })
+                            : t("dash.viewsMany", { count: card.openCount })}
                         </span>
-                      ) : (
-                        <span className="pill pill-sealed">{t("dash.sealedBadge")}</span>
-                      )}
-                      <span className="muted">
-                        {card.openCount === 1
-                          ? t("dash.viewsOne", { count: card.openCount })
-                          : t("dash.viewsMany", { count: card.openCount })}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="card-row-actions">
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => handleCopy(`link-${card.id}`, card.shareUrl)}
-                    >
-                      {copied === `link-${card.id}` ? t("dash.copied") : t("dash.copyLink")}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-quiet btn-sm"
-                      onClick={() => handleRotate(card.id)}
-                      disabled={rotating === card.id}
-                    >
-                      {rotating === card.id ? t("dash.rotating") : t("dash.newCode")}
-                    </button>
-                  </div>
-
-                  {newCode?.cardId === card.id && (
-                    <div className="code-card code-card-inline" aria-live="polite">
-                      <div>
-                        <span className="code-label">{t("dash.newCodeLabel")}</span>
-                        <strong className="access-code">{newCode.code}</strong>
                       </div>
+                    </div>
+
+                    <div className="card-row-actions">
                       <button
                         type="button"
                         className="btn btn-ghost btn-sm"
-                        onClick={() => handleCopy(`code-${card.id}`, newCode.code)}
+                        onClick={() => handleCopy(`link-${card.id}`, card.shareUrl)}
                       >
-                        {copied === `code-${card.id}` ? t("dash.copied") : t("dash.copyCode")}
+                        {copied === `link-${card.id}` ? t("dash.copied") : t("dash.copyLink")}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-quiet btn-sm"
+                        onClick={() => handleRotate(card.id)}
+                        disabled={rotating === card.id}
+                      >
+                        {rotating === card.id ? t("dash.rotating") : t("dash.newCode")}
                       </button>
                     </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+
+                    {newCode?.cardId === card.id && (
+                      <div className="code-card code-card-inline" aria-live="polite">
+                        <div>
+                          <span className="code-label">{t("dash.newCodeLabel")}</span>
+                          <strong className="access-code">{newCode.code}</strong>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => handleCopy(`code-${card.id}`, newCode.code)}
+                        >
+                          {copied === `code-${card.id}` ? t("dash.copied") : t("dash.copyCode")}
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

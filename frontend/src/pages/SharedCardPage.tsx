@@ -2,10 +2,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
-import { templateClass, templateGlyph } from "../cardTemplates";
+import { CardFace } from "../components/CardFace";
 import { useI18n } from "../i18n/I18nContext";
-import { localeOf } from "../i18n/languages";
-import { translate } from "../i18n/messages";
 import type { SharedCard } from "../types";
 import { formatDate } from "../utils";
 
@@ -38,45 +36,18 @@ export function SharedCardPage() {
   };
 
   if (card) {
-    // The card itself speaks the language the sender chose; the page around it speaks the reader's.
-    const cardLocale = localeOf(card.language);
-    const cardText = (key: Parameters<typeof translate>[1], values?: Record<string, string | number>) =>
-      translate(card.language, key, values);
-
     return (
       <div className="page shared-page">
         <div className="greeting-wrap">
-          <article
-            className={`greeting-card ${templateClass(card.template)}`}
-            lang={cardLocale}
-            aria-live="polite"
-          >
-            <span className="corner corner-tl" aria-hidden="true">
-              {templateGlyph(card.template)}
-            </span>
-            <span className="corner corner-tr" aria-hidden="true">
-              {templateGlyph(card.template)}
-            </span>
-            <span className="corner corner-bl" aria-hidden="true">
-              {templateGlyph(card.template)}
-            </span>
-            <span className="corner corner-br" aria-hidden="true">
-              {templateGlyph(card.template)}
-            </span>
-
-            <div className="greeting-inner">
-              <p className="greeting-to">{cardText("card.to", { name: card.recipientName })}</p>
-              <h1 className="greeting-title">{cardText("card.title")}</h1>
-              <div className="greeting-rule" aria-hidden="true">
-                <span>❄</span>
-              </div>
-              <p className="greeting-message">{card.message}</p>
-              <p className="greeting-from">— {card.senderName}</p>
-              <p className="greeting-date">
-                {cardText("card.sealedOn", { date: formatDate(card.createdAt, cardLocale) })}
-              </p>
-            </div>
-          </article>
+          <CardFace
+            template={card.template}
+            language={card.language}
+            recipientName={card.recipientName}
+            message={card.message}
+            senderName={card.senderName}
+            createdAt={card.createdAt}
+            live
+          />
 
           <div className="after-card">
             <p className="muted">
