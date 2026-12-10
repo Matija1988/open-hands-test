@@ -27,6 +27,8 @@ The backend listens on `:8080`, the front end on `:5173` and proxies `/api` to t
   `User` entity as the `@AuthenticationPrincipal`.
 - Card ownership is enforced in `CardService` via `findByIdAndSenderId`, returning `404` so ids
   cannot be probed. Receivers are authorized by share token + access code.
+- `frontend/src/components/CardFace.tsx` is the only renderer of the card face; the recipient page
+  and the dashboard live preview both use it, so the preview cannot drift from what is sent.
 
 ## Conventions
 

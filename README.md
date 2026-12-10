@@ -13,6 +13,8 @@ code together unseal the card.
 2. They write a card for a named recipient, with the recipient's email, and pick one of four
    designs: Classic (cream paper), Midnight (night sky), Frost (ice blue) or Candy cane
    (evergreen stripes). They also pick the language of the card: English, Croatian or German.
+   A live preview beside the form shows the card as the recipient will see it, following every
+   change of design, wording and card language as they type.
 3. The API seals the card, emails the recipient a link and code, and returns:
    - a share link containing a 192-bit random token, and
    - an 8-character access code, shown **once**.
@@ -39,7 +41,8 @@ backend/
 frontend/
   src/api/        typed fetch client with ApiError
   src/auth/       AuthContext (token persistence, session restore)
-  src/components/ Snowfall canvas, header, auth guard, icons, ornaments
+  src/components/ Snowfall canvas, header, auth guard, icons, ornaments, card face
+                  (one renderer shared by the recipient page and the composer preview)
   src/game/       sleigh game: engine (simulation), render (canvas art), SleighGame (React shell)
   src/pages/      Home, Auth, Dashboard, SharedCard, Game, NotFound
   src/styles.css  design tokens, layout, animations, responsive rules
