@@ -41,6 +41,9 @@ The backend listens on `:8080`, the front end on `:5173` and proxies `/api` to t
 - Front end: keep components small, use the typed `api` client, and surface errors through
   `ApiError` (`status`, `message`, `fieldErrors`).
 - All animation must degrade gracefully under `prefers-reduced-motion`.
+- Free text that a recipient will read (card message, recipient name, sender name) may not carry a
+  web address. Put `@NoLinks` on the field; `Links` holds the single rule and `LinksTest` pins the
+  false-positive cases.
 
 ## Gotchas
 

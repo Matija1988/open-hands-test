@@ -70,6 +70,7 @@ export const en = {
   "dash.recipientEmail": "Recipient's email",
   "dash.message": "Your message",
   "dash.messagePlaceholder": "Wishing you a quiet morning, a warm fire, and far too much pudding…",
+  "dash.noLinksHint": "Links and web addresses are not allowed on a card.",
   "dash.design": "Card design",
   "dash.cardLanguage": "Card language",
   "dash.cardLanguageHint": "The card and its email are written in this language.",

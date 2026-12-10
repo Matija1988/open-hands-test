@@ -70,6 +70,7 @@ export const hr: Record<MessageKey, string> = {
   "dash.recipientEmail": "E-adresa primatelja",
   "dash.message": "Vaša poruka",
   "dash.messagePlaceholder": "Želim vam mirno jutro, toplu vatru i previše pudinga…",
+  "dash.noLinksHint": "Poveznice i web-adrese nisu dopuštene na čestitki.",
   "dash.design": "Dizajn čestitke",
   "dash.cardLanguage": "Jezik čestitke",
   "dash.cardLanguageHint": "Čestitka i njezina e-pošta pišu se na ovom jeziku.",

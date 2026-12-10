@@ -72,6 +72,7 @@ export const de: Record<MessageKey, string> = {
   "dash.message": "Ihre Nachricht",
   "dash.messagePlaceholder":
     "Ich wünsche Ihnen einen stillen Morgen, ein warmes Feuer und viel zu viel Pudding…",
+  "dash.noLinksHint": "Links und Webadressen sind auf einer Karte nicht erlaubt.",
   "dash.design": "Kartendesign",
   "dash.cardLanguage": "Sprache der Karte",
   "dash.cardLanguageHint": "Karte und E-Mail werden in dieser Sprache verfasst.",

@@ -258,6 +258,31 @@ class CardApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.message").value("Unknown card language"));
     }
 
+    @Test
+    void cardMessageCannotCarryALink() throws Exception {
+        var sender = registerSender();
+
+        mvc.perform(postJson("/api/cards", sender.token(), Map.of(
+                        "recipientName", "Rudolph",
+                        "recipientEmail", "rudolph@example.test",
+                        "message", "Merry Christmas! Claim your gift at https://evil.com/xmas")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.message").value("Links are not allowed in a card"));
+    }
+
+    @Test
+    void recipientNameCannotCarryALink() throws Exception {
+        var sender = registerSender();
+
+        mvc.perform(postJson("/api/cards", sender.token(), Map.of(
+                        "recipientName", "Rudolph www.evil.com",
+                        "recipientEmail", "rudolph@example.test",
+                        "message", "Ho ho ho")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.recipientName")
+                        .value("Links are not allowed in the recipient's name"));
+    }
+
     private ResultActions open(String shareToken, String code) throws Exception {
         return mvc.perform(postJson("/api/cards/shared/" + shareToken + "/open", null,
                 Map.of("accessCode", code)));

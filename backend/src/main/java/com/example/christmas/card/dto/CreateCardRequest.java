@@ -2,6 +2,7 @@ package com.example.christmas.card.dto;
 
 import com.example.christmas.card.CardLanguage;
 import com.example.christmas.card.CardTemplate;
+import com.example.christmas.validation.NoLinks;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -11,6 +12,7 @@ import jakarta.validation.constraints.Size;
 public record CreateCardRequest(
         @NotBlank(message = "Recipient name is required")
         @Size(max = 80, message = "Recipient name must be at most 80 characters")
+        @NoLinks(message = "Links are not allowed in the recipient's name")
         String recipientName,
 
         @NotBlank(message = "Recipient email is required")
@@ -20,6 +22,7 @@ public record CreateCardRequest(
 
         @NotBlank(message = "Your message is required")
         @Size(max = 2000, message = "Message must be at most 2000 characters")
+        @NoLinks(message = "Links are not allowed in a card")
         String message,
 
         CardTemplate template,
