@@ -145,6 +145,13 @@ export const de: Record<MessageKey, string> = {
   "template.FROST.blurb": "Eisblau und silbern",
   "template.CANDY_CANE.name": "Zuckerstange",
   "template.CANDY_CANE.blurb": "Tannengrün mit Streifen",
+  "font.ELEGANT.name": "Elegant",
+  "font.SCRIPT.name": "Kalligrafie",
+  "font.FESTIVE.name": "Festlich",
+  "font.HANDWRITTEN.name": "Handschrift",
+
+  "dash.cardFont": "Kartenschrift",
+  "dash.cardFontHint": "Bestimmt die Schrift des Kartentexts.",
 
   "nav.play": "Spiel",
 

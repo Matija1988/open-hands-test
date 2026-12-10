@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
+import { CARD_FONTS, FONT_KEYS, fontClass } from "../cardFonts";
+import type { CardFont } from "../cardFonts";
 import { CARD_TEMPLATES, TEMPLATE_KEYS, templateClass } from "../cardTemplates";
 import type { CardTemplate } from "../cardTemplates";
 import { useAuth } from "../auth/AuthContext";
@@ -42,6 +44,7 @@ export function DashboardPage() {
   const [recipientEmail, setRecipientEmail] = useState("");
   const [message, setMessage] = useState("");
   const [template, setTemplate] = useState<CardTemplate>("CLASSIC");
+  const [font, setFont] = useState<CardFont>("ELEGANT");
   const [cardLanguage, setCardLanguage] = useState<Language>(language);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -103,6 +106,7 @@ export function DashboardPage() {
         message,
         template,
         language: cardLanguage,
+        font,
       });
       setFreshCard(created);
       setCards((current) => [
@@ -115,6 +119,7 @@ export function DashboardPage() {
           openCount: 0,
           template: created.template,
           language: created.language,
+          font: created.font,
         },
         ...current,
       ]);
@@ -274,6 +279,61 @@ export function DashboardPage() {
               <p className="field-hint">{t("dash.cardLanguageHint")}</p>
             </div>
 
+            <fieldset className="field font-field">
+              <legend>{t("dash.cardFont")}</legend>
+              <div className="font-grid">
+                {CARD_FONTS.map((option) => (
+                  <label
+                    key={option.id}
+                    className={`font-option ${fontClass(option.id)}${
+                      font === option.id ? " is-selected" : ""
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="font"
+                      value={option.id}
+                      checked={font === option.id}
+                      onChange={() => setFont(option.id)}
+                    />
+                    <span className="font-sample" aria-hidden="true">
+                      Aa
+                    </span>
+                    <span className="font-name">{t(FONT_KEYS[option.id].name)}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="field-hint">{t("dash.cardFontHint")}</p>
+            </fieldset>
+
+            <div className="preview-block">
+              <div className="panel-head">
+                <h2>{t("dash.previewTitle")}</h2>
+                <span className="preview-badge">{t("dash.previewBadge")}</span>
+              </div>
+
+              <div className="card-preview">
+                <CardFace
+                  template={template}
+                  font={font}
+                  language={cardLanguage}
+                  recipientName={
+                    nameMissing ? translate(cardLanguage, "dash.previewRecipient") : recipientName
+                  }
+                  message={
+                    messageMissing ? translate(cardLanguage, "dash.previewMessage") : message
+                  }
+                  senderName={user?.displayName ?? t("dash.friend")}
+                  createdAt={previewedAt}
+                  headingLevel={2}
+                  placeholderName={nameMissing}
+                  placeholderMessage={messageMissing}
+                />
+              </div>
+
+              <p className="preview-note muted">{t("dash.previewNote")}</p>
+            </div>
+
             <div className="field">
               <div className="label-row">
                 <label htmlFor="message">{t("dash.message")}</label>
@@ -311,33 +371,6 @@ export function DashboardPage() {
         </section>
 
         <div className="dashboard-side">
-          <aside className="preview-panel panel">
-            <div className="panel-head">
-              <h2>{t("dash.previewTitle")}</h2>
-              <span className="preview-badge">{t("dash.previewBadge")}</span>
-            </div>
-
-            <div className="card-preview">
-              <CardFace
-                template={template}
-                language={cardLanguage}
-                recipientName={
-                  nameMissing ? translate(cardLanguage, "dash.previewRecipient") : recipientName
-                }
-                message={
-                  messageMissing ? translate(cardLanguage, "dash.previewMessage") : message
-                }
-                senderName={user?.displayName ?? t("dash.friend")}
-                createdAt={previewedAt}
-                headingLevel={2}
-                placeholderName={nameMissing}
-                placeholderMessage={messageMissing}
-              />
-            </div>
-
-            <p className="preview-note muted">{t("dash.previewNote")}</p>
-          </aside>
-
           <section className="sent-panel panel">
             <div className="panel-head">
               <h2>{t("dash.sentTitle")}</h2>

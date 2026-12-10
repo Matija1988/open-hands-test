@@ -1,3 +1,4 @@
+import type { CardFont } from "./cardFonts";
 import type { CardTemplate } from "./cardTemplates";
 import type { Language } from "./i18n/languages";
 
@@ -26,6 +27,7 @@ export interface CreatedCard {
   emailStatus: EmailDelivery;
   template: CardTemplate;
   language: Language;
+  font: CardFont;
 }
 
 export interface CardSummary {
@@ -38,6 +40,7 @@ export interface CardSummary {
   openCount: number;
   template: CardTemplate;
   language: Language;
+  font: CardFont;
 }
 
 export interface SharedCard {
@@ -49,6 +52,7 @@ export interface SharedCard {
   openCount: number;
   template: CardTemplate;
   language: Language;
+  font: CardFont;
 }
 
 export interface ApiErrorBody {

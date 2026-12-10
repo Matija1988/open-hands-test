@@ -12,9 +12,11 @@ code together unseal the card.
 1. A sender registers or signs in (email + password).
 2. They write a card for a named recipient, with the recipient's email, and pick one of four
    designs: Classic (cream paper), Midnight (night sky), Frost (ice blue) or Candy cane
-   (evergreen stripes). They also pick the language of the card: English, Croatian or German.
-   A live preview beside the form shows the card as the recipient will see it, following every
-   change of design, wording and card language as they type.
+   (evergreen stripes). They also pick the language of the card — English, Croatian or German —
+   and the typeface its text is set in: Elegant, Calligraphy, Festive or Handwritten. A live
+   preview sits in the form between those choices and the message box, showing the card as the
+   recipient will see it and following every change of design, font, wording and card language
+   as they type.
 3. The API seals the card, emails the recipient a link and code, and returns:
    - a share link containing a 192-bit random token, and
    - an 8-character access code, shown **once**.
@@ -151,7 +153,7 @@ tokens are invalidated on restart.
 | `POST` | `/api/auth/login` | — | Exchange credentials for a JWT. |
 | `GET` | `/api/auth/me` | Bearer | Current sender. |
 | `GET` | `/api/health` | — | Liveness probe. |
-| `POST` | `/api/cards` | Bearer | Seal a card; returns share URL, one-time code and `emailStatus`. Optional `template` and `language`. |
+| `POST` | `/api/cards` | Bearer | Seal a card; returns share URL, one-time code and `emailStatus`. Optional `template`, `language` and `font`. |
 | `GET` | `/api/cards` | Bearer | The sender's own cards with open stats. |
 | `GET` | `/api/cards/{id}` | Bearer | One owned card (404 for other senders' cards). |
 | `POST` | `/api/cards/{id}/code` | Bearer | Rotate the access code; old code stops working. |
@@ -166,16 +168,33 @@ curl -X POST localhost:8080/api/auth/register \
 
 curl -X POST localhost:8080/api/cards \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"recipientName":"Rudolph","recipientEmail":"rudolph@example.com","message":"Merry Christmas!","template":"MIDNIGHT","language":"HR"}'
+  -d '{"recipientName":"Rudolph","recipientEmail":"rudolph@example.com","message":"Merry Christmas!","template":"MIDNIGHT","language":"HR","font":"SCRIPT"}'
 
 curl -X POST localhost:8080/api/cards/shared/$SHARE_TOKEN/open \
   -H 'Content-Type: application/json' -d '{"accessCode":"ABCD-EFGH"}'
 ```
 
-`template` is one of `CLASSIC`, `MIDNIGHT`, `FROST` or `CANDY_CANE`, and `language` is one of `EN`,
-`HR` or `DE`. Both are optional and default to `CLASSIC` and `EN`, so existing clients keep working;
-an unknown value is rejected with 400. Both are stored with the card and returned to the recipient,
-so the sender's choice is what the receiver sees.
+`template` is one of `CLASSIC`, `MIDNIGHT`, `FROST` or `CANDY_CANE`, `language` is one of `EN`,
+`HR` or `DE`, and `font` is one of `ELEGANT`, `SCRIPT`, `FESTIVE` or `HANDWRITTEN`. All three are
+optional and default to `CLASSIC`, `EN` and `ELEGANT`, so existing clients keep working; an unknown
+value is rejected with 400. They are stored with the card and returned to the recipient, so the
+sender's choice is what the receiver sees.
+
+## Fonts
+
+The four faces are self-hosted (Cormorant Garamond, Great Vibes, Berkshire Swash and Caveat, all
+SIL Open Font License) under `frontend/src/assets/fonts`, so the page never calls a font CDN and
+the card renders the same offline.
+
+The sender's choice is an enum, not a string that reaches CSS. The server stores
+`CardFont.ELEGANT`-style values and rejects anything else with 400; the client maps those values to
+fixed class names (`font-elegant`, `font-script`, …) that set a `--card-font` custom property. No
+part of the choice is ever interpolated into a style attribute or a `font-family`, which keeps the
+picker out of reach of CSS-injection attacks. A card saved before fonts existed simply renders in
+Elegant.
+
+Adding a font means adding a `CardFont` value, a `.font-*` class with its `@font-face`, an i18n
+label and an entry in `CARD_FONTS` on the client.
 
 ## Languages
 

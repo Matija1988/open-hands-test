@@ -1,5 +1,6 @@
 package com.example.christmas.card.dto;
 
+import com.example.christmas.card.CardFont;
 import com.example.christmas.card.CardLanguage;
 import com.example.christmas.card.CardTemplate;
 import java.time.Instant;
@@ -12,5 +13,6 @@ public record SharedCardResponse(
         Instant openedAt,
         int openCount,
         CardTemplate template,
-        CardLanguage language) {
+        CardLanguage language,
+        CardFont font) {
 }

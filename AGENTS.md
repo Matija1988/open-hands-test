@@ -29,6 +29,9 @@ The backend listens on `:8080`, the front end on `:5173` and proxies `/api` to t
   cannot be probed. Receivers are authorized by share token + access code.
 - `frontend/src/components/CardFace.tsx` is the only renderer of the card face; the recipient page
   and the dashboard live preview both use it, so the preview cannot drift from what is sent.
+- Card appearance is two enums on `Card` (`template`, `language`) plus `font`, all stored by name
+  and returned with the card. `frontend/src/cardTemplates.ts` and `cardFonts.ts` map those names to
+  class names; fonts are self-hosted under `frontend/src/assets/fonts`.
 
 ## Conventions
 
@@ -44,6 +47,9 @@ The backend listens on `:8080`, the front end on `:5173` and proxies `/api` to t
 - Free text that a recipient will read (card message, recipient name, sender name) may not carry a
   web address. Put `@NoLinks` on the field; `Links` holds the single rule and `LinksTest` pins the
   false-positive cases.
+- Anything that ends up in CSS is an enum, never a string: the font choice becomes a fixed
+  `font-*` class that sets `--card-font`. Do not build `font-family` or `style` values from request
+  data.
 
 ## Gotchas
 

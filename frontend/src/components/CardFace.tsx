@@ -1,3 +1,5 @@
+import { fontClass } from "../cardFonts";
+import type { CardFont } from "../cardFonts";
 import { templateClass, templateGlyph } from "../cardTemplates";
 import type { CardTemplate } from "../cardTemplates";
 import { localeOf } from "../i18n/languages";
@@ -7,6 +9,7 @@ import { formatDate } from "../utils";
 
 type CardFaceProps = {
   template: CardTemplate;
+  font?: CardFont;
   language: Language;
   recipientName: string;
   message: string;
@@ -27,6 +30,7 @@ type CardFaceProps = {
  */
 export function CardFace({
   template,
+  font,
   language,
   recipientName,
   message,
@@ -43,7 +47,7 @@ export function CardFace({
 
   return (
     <article
-      className={`greeting-card ${templateClass(template)}`}
+      className={`greeting-card ${templateClass(template)} ${fontClass(font)}`}
       lang={localeOf(language)}
       aria-live={live ? "polite" : undefined}
     >
