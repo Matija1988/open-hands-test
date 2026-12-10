@@ -32,7 +32,9 @@ public final class Links {
             "tax", "taxi", "technology", "tennis", "theater", "tickets", "tires", "tours",
             "training", "travel", "university", "vacations", "ventures", "villas", "vision",
             "vodka", "vote", "voyage", "watch", "wedding", "wine", "yoga", "test", "example",
-            "invalid");
+            "invalid", "ai", "eu", "gg", "fm", "sh", "nu", "la", "ws", "bz", "vc", "moe", "ing",
+            "bot", "box", "cyou", "sbs", "cfd", "lol", "mom", "dad", "ooo", "quest", "monster",
+            "makeup", "skin", "hair", "beauty", "zip", "mov");
 
     /** Country codes for the places a card is likely to be sent. */
     private static final Set<String> COUNTRY_TLDS = Set.of(
@@ -47,10 +49,10 @@ public final class Links {
     private static final Pattern WWW_HOST = Pattern.compile("(?:^|[^\\p{L}\\p{N}])www\\d*\\.");
     private static final Pattern IPV4 = Pattern.compile(
             "(?<![\\d.])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\d.])");
-    private static final Pattern HOST = Pattern.compile(
+    private static final Pattern DOMAIN = Pattern.compile(
             "(?<![\\p{L}\\p{N}.-])"
                     + "(?:[\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]{0,61}[\\p{L}\\p{N}])?\\.)+"
-                    + "([\\p{L}]{2,24})"
+                    + "([\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]{0,61}[\\p{L}\\p{N}])?)"
                     + "(?![\\p{L}\\p{N}-])");
     private static final Pattern INVISIBLE = Pattern.compile("[\\u00AD\\u200B-\\u200F\\u2060\\uFEFF]");
 
@@ -67,15 +69,36 @@ public final class Links {
                 || IPV4.matcher(normalised).find()) {
             return true;
         }
-        Matcher host = HOST.matcher(normalised);
-        while (host.find()) {
-            String tld = host.group(1);
-            if (GENERIC_TLDS.contains(tld) || COUNTRY_TLDS.contains(tld)
-                    || tld.startsWith("xn--")) {
+        Matcher domain = DOMAIN.matcher(normalised);
+        while (domain.find()) {
+            if (isLink(normalised, domain)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * A dotted token is a link when it names a listed top-level domain, when it is punycode, or when
+     * a port, path, query or fragment follows it. The last test carries the ban for the top-level
+     * domains the lists do not name: prose never ends a word that way, a URL always does.
+     */
+    private static boolean isLink(String text, Matcher domain) {
+        String tld = domain.group(1);
+        if (GENERIC_TLDS.contains(tld) || COUNTRY_TLDS.contains(tld) || tld.startsWith("xn--")) {
+            return true;
+        }
+        if (!Character.isLetter(tld.charAt(0))) {
+            return false;
+        }
+        int next = domain.end();
+        if (next == text.length()) {
+            return false;
+        }
+        char following = text.charAt(next);
+        return following == '/' || following == '?' || following == '#'
+                || (following == ':' && next + 1 < text.length()
+                        && Character.isDigit(text.charAt(next + 1)));
     }
 
     private static String normalise(String text) {

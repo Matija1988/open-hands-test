@@ -318,9 +318,14 @@ and messages). React renders card text as text, so messages cannot inject markup
 **No links.** Card messages, recipient names and sender names may not carry a web address: a card is
 read by someone else, and a link in it is a phishing vector rather than decoration. The
 `@NoLinks` constraint rejects a scheme (`https:`, `javascript:`, …), a `www.` host, a dotted IPv4
-address, or a host under a known top-level domain, and sees through the usual `evil[.]com` and
-`hxxp://` disguises. The rule is a heuristic and is documented as one: it errs towards catching
-addresses, so a sentence that literally reads like a domain (`Christmas.No snow`) is refused too.
+address, a punycode host, or any host followed by a port, path, query or fragment — whatever its
+top-level domain. A bare host is rejected when its top-level domain is one of the listed generic or
+country codes, and sees through the usual `evil[.]com` and `hxxp://` disguises.
+
+The rule is a heuristic and is documented as one. It errs towards catching addresses, so a sentence
+that literally reads like a domain (`Christmas.No snow`) is refused; it also lets a bare host with an
+unlisted top-level domain through (`evil.so` on its own), because nothing in the text separates it
+from prose. Add `evil.so/xmas` and the path rule catches it.
 
 **Known trade-offs.**
 
