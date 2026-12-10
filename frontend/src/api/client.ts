@@ -1,3 +1,4 @@
+import type { CardFont } from "../cardFonts";
 import type { CardTemplate } from "../cardTemplates";
 import type { Language } from "../i18n/languages";
 import type {
@@ -78,6 +79,7 @@ export const api = {
       message: string;
       template: CardTemplate;
       language: Language;
+      font: CardFont;
     },
   ) =>
     request<CreatedCard>("/api/cards", { method: "POST", body: card, token }),

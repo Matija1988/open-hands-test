@@ -26,7 +26,8 @@ public class SqliteSchemaUpgrade implements ApplicationRunner {
     /** Columns added after the first release, with the definition used on an existing table. */
     private static final Map<String, String> ADDED_COLUMNS = Map.of(
             "template", "alter table card add column template varchar(20) not null default 'CLASSIC'",
-            "language", "alter table card add column language varchar(5) not null default 'EN'");
+            "language", "alter table card add column language varchar(5) not null default 'EN'",
+            "font", "alter table card add column font varchar(20) not null default 'ELEGANT'");
 
     @Override
     public void run(ApplicationArguments args) {

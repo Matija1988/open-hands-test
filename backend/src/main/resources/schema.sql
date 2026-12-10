@@ -23,6 +23,7 @@ create table if not exists card (
     share_token      varchar(64)   not null,
     template         varchar(20)   not null default 'CLASSIC',
     language         varchar(5)    not null default 'EN',
+    font             varchar(20)   not null default 'ELEGANT',
     sender_id        bigint        not null references app_user (id)
 );
 

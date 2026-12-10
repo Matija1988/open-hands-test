@@ -143,6 +143,13 @@ export const en = {
   "template.FROST.blurb": "Ice blue and silver",
   "template.CANDY_CANE.name": "Candy cane",
   "template.CANDY_CANE.blurb": "Evergreen, peppermint stripes",
+  "font.ELEGANT.name": "Elegant",
+  "font.SCRIPT.name": "Calligraphy",
+  "font.FESTIVE.name": "Festive",
+  "font.HANDWRITTEN.name": "Handwritten",
+
+  "dash.cardFont": "Card font",
+  "dash.cardFontHint": "Sets the typeface of the card's text.",
 
   "nav.play": "Play",
 

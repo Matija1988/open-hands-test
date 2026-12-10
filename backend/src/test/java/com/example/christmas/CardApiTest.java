@@ -259,6 +259,40 @@ class CardApiTest extends ApiTestSupport {
     }
 
     @Test
+    void cardsWithoutAFontAreElegant() throws Exception {
+        var sender = registerSender();
+
+        JsonNode card = createCard(sender, "Rudolph", "Ho ho ho");
+
+        assertThat(card.get("font").asText()).isEqualTo("ELEGANT");
+    }
+
+    @Test
+    void theChosenFontIsStoredAndShownToTheReceiver() throws Exception {
+        var sender = registerSender();
+        JsonNode card = createCard(sender, "Rudolph", "Ho ho ho", "FROST", "HR", "SCRIPT");
+
+        assertThat(card.get("font").asText()).isEqualTo("SCRIPT");
+
+        open(shareToken(card), card.get("accessCode").asText())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.font").value("SCRIPT"));
+    }
+
+    @Test
+    void anUnknownFontIsRejected() throws Exception {
+        var sender = registerSender();
+
+        mvc.perform(postJson("/api/cards", sender.token(), Map.of(
+                        "recipientName", "Rudolph",
+                        "recipientEmail", "rudolph@example.test",
+                        "message", "Ho ho ho",
+                        "font", "url(javascript:alert(1))")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Unknown card font"));
+    }
+
+    @Test
     void cardMessageCannotCarryALink() throws Exception {
         var sender = registerSender();
 

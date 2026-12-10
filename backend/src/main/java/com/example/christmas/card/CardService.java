@@ -67,6 +67,7 @@ public class CardService {
                 request.message().trim(),
                 request.template(),
                 request.language(),
+                request.font(),
                 generateShareToken(),
                 passwordEncoder.encode(normalizeCode(accessCode))));
 
@@ -78,7 +79,7 @@ public class CardService {
 
         return new CreatedCardResponse(card.getId(), card.getRecipientName(), card.getRecipientEmail(),
                 card.getMessage(), shareUrl(card), formatCode(accessCode), card.getCreatedAt(), delivery,
-                card.getTemplate(), card.getLanguage());
+                card.getTemplate(), card.getLanguage(), card.getFont());
     }
 
     @Transactional(readOnly = true)
@@ -86,7 +87,7 @@ public class CardService {
         return cards.findBySenderIdOrderByCreatedAtDesc(sender.getId()).stream()
                 .map(card -> new CardSummary(card.getId(), card.getRecipientName(), card.getRecipientEmail(),
                         shareUrl(card), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount(),
-                        card.getTemplate(), card.getLanguage()))
+                        card.getTemplate(), card.getLanguage(), card.getFont()))
                 .toList();
     }
 
@@ -95,7 +96,7 @@ public class CardService {
         Card card = findOwned(sender, id);
         return new CardDetail(card.getId(), card.getRecipientName(), card.getRecipientEmail(), card.getMessage(),
                 shareUrl(card), card.getCreatedAt(), card.getOpenedAt(), card.getOpenCount(), card.getTemplate(),
-                card.getLanguage());
+                card.getLanguage(), card.getFont());
     }
 
     @Transactional
@@ -127,7 +128,7 @@ public class CardService {
                 .orElseThrow(() -> ApiException.notFound("This card could not be found"));
         return new SharedCardResponse(opened.getRecipientName(), opened.getSender().getDisplayName(),
                 opened.getMessage(), opened.getCreatedAt(), opened.getOpenedAt(), opened.getOpenCount(),
-                opened.getTemplate(), opened.getLanguage());
+                opened.getTemplate(), opened.getLanguage(), opened.getFont());
     }
 
     private Card findOwned(User sender, Long id) {

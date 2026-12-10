@@ -41,6 +41,7 @@ export function SharedCardPage() {
         <div className="greeting-wrap">
           <CardFace
             template={card.template}
+            font={card.font}
             language={card.language}
             recipientName={card.recipientName}
             message={card.message}
