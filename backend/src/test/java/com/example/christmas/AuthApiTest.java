@@ -27,6 +27,16 @@ class AuthApiTest extends ApiTestSupport {
     }
 
     @Test
+    void registerRejectsANameThatCarriesALink() throws Exception {
+        mvc.perform(postJson("/api/auth/register", null, Map.of(
+                        "email", "sender-" + UUID.randomUUID() + "@northpole.test",
+                        "password", "s3cret-Pass",
+                        "displayName", "Santa evil[.]com")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.displayName").value("Links are not allowed in your name"));
+    }
+
+    @Test
     void registerRejectsDuplicateEmail() throws Exception {
         var sender = registerSender();
 

@@ -1,5 +1,6 @@
 package com.example.christmas.auth.dto;
 
+import com.example.christmas.validation.NoLinks;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -16,5 +17,6 @@ public record RegisterRequest(
 
         @NotBlank(message = "Your name is required")
         @Size(max = 60, message = "Name must be at most 60 characters")
+        @NoLinks(message = "Links are not allowed in your name")
         String displayName) {
 }

@@ -35,6 +35,7 @@ backend/
     mail/      Lettr client, card invitation rendering, delivery status
     security/  JWT issuing, JWT authentication filter, attempt limiter
     user/      user entity, repository, email normalisation
+    validation/ the no-links constraint and its detector
     web/       error handling, health check
     config/    Spring Security, CORS, rate limits, mail properties
   src/test/java/...            MockMvc integration tests
@@ -313,6 +314,13 @@ since those messages can quote the offending header value.
 
 **Input handling.** All request bodies are validated (email format, password length, bounded names
 and messages). React renders card text as text, so messages cannot inject markup.
+
+**No links.** Card messages, recipient names and sender names may not carry a web address: a card is
+read by someone else, and a link in it is a phishing vector rather than decoration. The
+`@NoLinks` constraint rejects a scheme (`https:`, `javascript:`, …), a `www.` host, a dotted IPv4
+address, or a host under a known top-level domain, and sees through the usual `evil[.]com` and
+`hxxp://` disguises. The rule is a heuristic and is documented as one: it errs towards catching
+addresses, so a sentence that literally reads like a domain (`Christmas.No snow`) is refused too.
 
 **Known trade-offs.**
 

@@ -291,7 +291,11 @@ export function DashboardPage() {
                 placeholder={t("dash.messagePlaceholder")}
                 required
               />
-              {fieldErrors.message && <p className="field-error">{fieldErrors.message}</p>}
+              {fieldErrors.message ? (
+                <p className="field-error">{fieldErrors.message}</p>
+              ) : (
+                <p className="field-hint">{t("dash.noLinksHint")}</p>
+              )}
             </div>
 
             {formError && (
