@@ -6,6 +6,7 @@ export const CARD_TEMPLATES = [
   { id: "MIDNIGHT", glyph: "✦" },
   { id: "FROST", glyph: "❄" },
   { id: "CANDY_CANE", glyph: "❆" },
+  { id: "SNOWMAN", glyph: "☃" },
 ] as const;
 
 export type CardTemplate = (typeof CARD_TEMPLATES)[number]["id"];
@@ -16,6 +17,7 @@ export const TEMPLATE_KEYS: Record<CardTemplate, { name: MessageKey; blurb: Mess
   MIDNIGHT: { name: "template.MIDNIGHT.name", blurb: "template.MIDNIGHT.blurb" },
   FROST: { name: "template.FROST.name", blurb: "template.FROST.blurb" },
   CANDY_CANE: { name: "template.CANDY_CANE.name", blurb: "template.CANDY_CANE.blurb" },
+  SNOWMAN: { name: "template.SNOWMAN.name", blurb: "template.SNOWMAN.blurb" },
 };
 
 const FALLBACK: CardTemplate = "CLASSIC";

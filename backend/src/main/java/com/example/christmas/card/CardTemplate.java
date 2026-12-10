@@ -5,5 +5,6 @@ public enum CardTemplate {
     CLASSIC,
     MIDNIGHT,
     FROST,
-    CANDY_CANE
+    CANDY_CANE,
+    SNOWMAN
 }

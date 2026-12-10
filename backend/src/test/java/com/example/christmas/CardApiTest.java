@@ -212,6 +212,18 @@ class CardApiTest extends ApiTestSupport {
     }
 
     @Test
+    void theSnowmanTemplateIsStoredAndShownToTheReceiver() throws Exception {
+        var sender = registerSender();
+        JsonNode card = createCard(sender, "Rudolph", "Ho ho ho", "SNOWMAN");
+
+        assertThat(card.get("template").asText()).isEqualTo("SNOWMAN");
+
+        open(shareToken(card), card.get("accessCode").asText())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.template").value("SNOWMAN"));
+    }
+
+    @Test
     void anUnknownTemplateIsRejected() throws Exception {
         var sender = registerSender();
 

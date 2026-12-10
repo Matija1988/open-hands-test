@@ -145,6 +145,8 @@ export const de: Record<MessageKey, string> = {
   "template.FROST.blurb": "Eisblau und silbern",
   "template.CANDY_CANE.name": "Zuckerstange",
   "template.CANDY_CANE.blurb": "Tannengrün mit Streifen",
+  "template.SNOWMAN.name": "Schneemann",
+  "template.SNOWMAN.blurb": "Schneeweiß, ein Schneemann im Schnee",
   "font.ELEGANT.name": "Elegant",
   "font.SCRIPT.name": "Kalligrafie",
   "font.FESTIVE.name": "Festlich",
