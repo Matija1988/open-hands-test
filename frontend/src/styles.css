@@ -1400,7 +1400,9 @@ a {
   bottom: 24px;
 }
 
-/* ---------- Font picker ---------- */
+/* ---------- Font picker ----------
+   The fieldset deliberately has no `field` class: `.field label` would outrank
+   `.font-option` and flatten these labels back to block, uppercase captions. */
 .font-field {
   border: 0;
   padding: 0;

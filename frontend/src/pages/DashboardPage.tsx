@@ -279,7 +279,7 @@ export function DashboardPage() {
               <p className="field-hint">{t("dash.cardLanguageHint")}</p>
             </div>
 
-            <fieldset className="field font-field">
+            <fieldset className="font-field">
               <legend>{t("dash.cardFont")}</legend>
               <div className="font-grid">
                 {CARD_FONTS.map((option) => (
