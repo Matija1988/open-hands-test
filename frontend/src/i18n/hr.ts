@@ -143,6 +143,8 @@ export const hr: Record<MessageKey, string> = {
   "template.FROST.blurb": "Ledeno plava i srebrna",
   "template.CANDY_CANE.name": "Šećerni štapić",
   "template.CANDY_CANE.blurb": "Zimzeleno zelena s prugama",
+  "template.SNOWMAN.name": "Snjegović",
+  "template.SNOWMAN.blurb": "Snježno bijelo, snjegović u snijegu",
   "font.ELEGANT.name": "Elegantno",
   "font.SCRIPT.name": "Kaligrafija",
   "font.FESTIVE.name": "Svečano",

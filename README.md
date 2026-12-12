@@ -10,9 +10,10 @@ code together unseal the card.
 ## What it does
 
 1. A sender registers or signs in (email + password).
-2. They write a card for a named recipient, with the recipient's email, and pick one of four
-   designs: Classic (cream paper), Midnight (night sky), Frost (ice blue) or Candy cane
-   (evergreen stripes). They also pick the language of the card — English, Croatian or German —
+2. They write a card for a named recipient, with the recipient's email, and pick one of five
+   designs: Classic (cream paper), Midnight (night sky), Frost (ice blue), Candy cane (evergreen
+   stripes) or Snowman (snow white, a snowman in the drift). They also pick the language of the
+   card — English, Croatian or German —
    and the typeface its text is set in: Elegant, Calligraphy, Festive or Handwritten. A live
    preview sits in the form between those choices and the message box, showing the card as the
    recipient will see it and following every change of design, font, wording and card language
@@ -174,10 +175,10 @@ curl -X POST localhost:8080/api/cards/shared/$SHARE_TOKEN/open \
   -H 'Content-Type: application/json' -d '{"accessCode":"ABCD-EFGH"}'
 ```
 
-`template` is one of `CLASSIC`, `MIDNIGHT`, `FROST` or `CANDY_CANE`, `language` is one of `EN`,
-`HR` or `DE`, and `font` is one of `ELEGANT`, `SCRIPT`, `FESTIVE` or `HANDWRITTEN`. All three are
-optional and default to `CLASSIC`, `EN` and `ELEGANT`, so existing clients keep working; an unknown
-value is rejected with 400. They are stored with the card and returned to the recipient, so the
+`template` is one of `CLASSIC`, `MIDNIGHT`, `FROST`, `CANDY_CANE` or `SNOWMAN`, `language` is one
+of `EN`, `HR` or `DE`, and `font` is one of `ELEGANT`, `SCRIPT`, `FESTIVE` or `HANDWRITTEN`. All
+three are optional and default to `CLASSIC`, `EN` and `ELEGANT`, so existing clients keep working;
+an unknown value is rejected with 400. They are stored with the card and returned to the recipient, so the
 sender's choice is what the receiver sees.
 
 ## Fonts

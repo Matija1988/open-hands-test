@@ -143,6 +143,8 @@ export const en = {
   "template.FROST.blurb": "Ice blue and silver",
   "template.CANDY_CANE.name": "Candy cane",
   "template.CANDY_CANE.blurb": "Evergreen, peppermint stripes",
+  "template.SNOWMAN.name": "Snowman",
+  "template.SNOWMAN.blurb": "Snow white, a snowman in the drift",
   "font.ELEGANT.name": "Elegant",
   "font.SCRIPT.name": "Calligraphy",
   "font.FESTIVE.name": "Festive",

@@ -32,6 +32,10 @@ The backend listens on `:8080`, the front end on `:5173` and proxies `/api` to t
 - Card appearance is two enums on `Card` (`template`, `language`) plus `font`, all stored by name
   and returned with the card. `frontend/src/cardTemplates.ts` and `cardFonts.ts` map those names to
   class names; fonts are self-hosted under `frontend/src/assets/fonts`.
+- A template's palette lives in one `.template-<name>` block in `styles.css`, so the picker swatch
+  and the card share it. Snowman adds scenery as an inline-SVG `--snowman-art` layer and reserves
+  `padding-bottom` in percent, which keeps the band in proportion to the card at any width; adding
+  artwork to another template should follow that shape rather than a fixed pixel band.
 
 ## Conventions
 
